@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineAI Pro — Movie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#f5c518;--red:#e50914;--dark:#0f0f0f;--card:#1a1a1a;--border:#2a2a2a;--muted:#888;--green:#27ae60}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#fff;min-height:100vh}
+.topbar{padding:14px 28px;border-bottom:1px solid var(--border);background:#141414;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100}
+.back-btn{padding:8px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;color:#ddd;font-size:.85rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.back-btn:hover{background:rgba(255,255,255,.1)}
+.topbar-brand{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold)}
+.wallet-chip{margin-left:auto;padding:6px 14px;background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.2);border-radius:20px;font-size:.82rem;color:var(--gold);font-weight:600}
+.content{max-width:1100px;margin:0 auto;padding:32px 24px}
+/* HERO */
+.movie-hero{display:flex;gap:32px;margin-bottom:40px;align-items:flex-start}
+.movie-poster-big{width:180px;height:220px;border-radius:16px;background:linear-gradient(135deg,#1a1a2e,#2d1b2d);display:flex;align-items:center;justify-content:center;font-size:5rem;flex-shrink:0;border:1px solid var(--border)}
+.movie-details{flex:1}
+.movie-lang-badge{display:inline-block;padding:4px 12px;border-radius:16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.lang-English{background:rgba(30,120,255,.25);color:#80aaff}
+.lang-Hindi{background:rgba(255,140,0,.25);color:#ffb84d}
+.lang-Korean{background:rgba(255,60,80,.25);color:#ff8090}
+.lang-Tamil{background:rgba(0,200,120,.25);color:#40e0a0}
+.lang-Telugu{background:rgba(160,0,255,.25);color:#c080ff}
+.lang-Spanish{background:rgba(220,80,0,.25);color:#ff9060}
+.lang-French{background:rgba(0,80,255,.25);color:#7090ff}
+.lang-Japanese{background:rgba(200,0,60,.25);color:#ff6080}
+.movie-title-big{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:.05em;margin-bottom:8px;line-height:1}
+.movie-meta-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;font-size:.88rem;color:var(--muted);flex-wrap:wrap}
+.imdb-badge{background:var(--gold);color:#000;padding:2px 8px;border-radius:4px;font-weight:700;font-size:.82rem}
+.movie-desc{font-size:.9rem;line-height:1.7;color:#bbb;margin-bottom:18px;max-width:580px}
+.movie-info-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.info-chip{padding:5px 12px;background:rgba(255,255,255,.06);border-radius:20px;font-size:.78rem;color:#ccc;border:1px solid rgba(255,255,255,.08)}
+.action-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn-book{padding:12px 28px;background:var(--red);border:none;border-radius:10px;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-book:hover{background:#c40812;transform:translateY(-1px);box-shadow:0 6px 20px rgba(229,9,20,.3)}
+.btn-rate{padding:12px 22px;background:rgba(245,197,24,.1);border:1.5px solid rgba(245,197,24,.3);border-radius:10px;color:var(--gold);font-weight:600;font-size:.9rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-rate:hover{background:rgba(245,197,24,.2)}
+/* SHOWTIMES */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.05em;margin-bottom:18px;color:#ddd}
+.city-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.cfbtn{padding:6px 16px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:.8rem;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+.cfbtn:hover,.cfbtn.active{border-color:var(--red);color:#ff8080;background:rgba(229,9,20,.08)}
+.showtime-venue{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.venue-name-hdr{font-size:1rem;font-weight:700;margin-bottom:4px}
+.venue-addr{font-size:.8rem;color:var(--muted);margin-bottom:12px}
+.amenities-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.am-chip{padding:3px 9px;background:rgba(255,255,255,.06);border-radius:10px;font-size:.72rem;color:#aaa}
+.shows-row{display:flex;gap:10px;flex-wrap:wrap}
+.show-btn{padding:10px 16px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:#ddd;text-align:center;cursor:pointer;transition:all .15s;min-width:110px}
+.show-btn:hover,.show-btn.selected{border-color:var(--red);background:rgba(229,9,20,.1);color:#fff}
+.show-time{font-size:1rem;font-weight:700;display:block;margin-bottom:2px}
+.show-type{font-size:.72rem;color:var(--muted);display:block}
+.show-seats{font-size:.72rem;margin-top:2px;display:block}
+.show-seats.low{color:#ff8080}
+.show-seats.ok{color:#6be89a}
+.show-price{font-size:.78rem;color:var(--gold);display:block;margin-top:2px}
+/* SIMILAR */
+.similar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.sm-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .2s}
+.sm-card:hover{transform:translateY(-3px);border-color:rgba(229,9,20,.3)}
+.sm-poster{height:100px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;background:linear-gradient(135deg,#1a1a2e,#2d1b2d)}
+.sm-body{padding:10px}
+.sm-title{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.sm-meta{font-size:.72rem;color:var(--muted)}
+.loader{text-align:center;padding:30px;color:var(--muted)}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:.88rem;font-weight:600;z-index:9999;transform:translateY(100px);transition:transform .3s}
+.toast.show{transform:translateY(0)}
+.toast.success{background:var(--green);color:#fff}
+.toast.error{background:var(--red);color:#fff}
+/* Rate Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.modal{background:#1a1a1a;border:1px solid var(--border);border-radius:16px;width:90%;max-width:480px;padding:28px;position:relative}
+.modal-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.08);border:none;color:#aaa;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.btn-full{width:100%;padding:13px;border:none;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;background:var(--gold);color:#000;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="back-btn" onclick="window.location.href='/dashboard'">← Back</button>
+  <div class="topbar-brand">🎬 CineAI Pro</div>
+  <div class="wallet-chip" id="walletChip">💳 ₹—</div>
+</div>
+
+<div class="content">
+  <div id="movieHero" class="movie-hero"><div class="loader"><div class="spinner"></div>Loading movie...</div></div>
+  <div id="showtimeSection" style="display:none">
+    <div class="section-title">🎟️ Book Tickets</div>
+    <div class="city-filter" id="cityFilter"></div>
+    <div id="showtimesContainer"><div class="loader"><div class="spinner"></div></div></div>
+  </div>
+  <div style="margin-top:36px" id="similarSection" style="display:none">
+    <div class="section-title">🎬 Similar Movies</div>
+    <div class="similar-grid" id="similarGrid"></div>
+  </div>
+</div>
+
+<!-- Rate Modal -->
+<div class="overlay" id="rateOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('rateOverlay').classList.remove('open')">✕</button>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.05em;margin-bottom:4px">Rate This Movie</div>
+    <div style="color:var(--muted);font-size:.82rem;margin-bottom:18px">Your rating improves AI recommendations</div>
+    <div style="display:flex;gap:12px;justify-content:center;margin:16px 0" id="stars">
+      <span class="s" data-v="1" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(1)">⭐</span>
+      <span class="s" data-v="2" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(2)">⭐</span>
+      <span class="s" data-v="3" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(3)">⭐</span>
+      <span class="s" data-v="4" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(4)">⭐</span>
+      <span class="s" data-v="5" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(5)">⭐</span>
+    </div>
+    <div style="margin-bottom:12px"><label style="display:block;font-size:.73rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px">Review (optional)</label>
+      <input type="text" id="reviewInp" placeholder="Share your thoughts..." style="width:100%;padding:11px;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:8px;color:#fff;font-size:.88rem;outline:none;font-family:'Inter',sans-serif"/>
+    </div>
+    <button class="btn-full" onclick="submitRate()">Submit Rating</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const movieId=parseInt(window.location.pathname.split('/').pop());
+let movie=null, selectedStar=0, selectedCity='', wallet=0;
+const LANGS={English:'🇺🇸',Hindi:'🇮🇳',Korean:'🇰🇷',Tamil:'🎭',Telugu:'🎭',Spanish:'🇪🇸',French:'🇫🇷',Japanese:'🇯🇵'};
+
+async function init(){
+  // Wallet
+  const wr=await fetch('/api/wallet');
+  const wd=await wr.json();
+  wallet=wd.balance||0;
+  document.getElementById('walletChip').textContent='💳 ₹'+wallet.toLocaleString('en-IN');
+  // Movie
+  const r=await fetch('/api/movies/'+movieId);
+  movie=await r.json();
+  renderHero();
+  loadCities();
+  loadSimilar();
+}
+
+function renderHero(){
+  document.title='CineAI Pro — '+movie.title;
+  document.getElementById('movieHero').innerHTML=`
+  <div class="movie-poster-big">${movie.poster_emoji||'🎬'}</div>
+  <div class="movie-details">
+    <div><span class="movie-lang-badge lang-${movie.language}">${LANGS[movie.language]||'🎬'} ${movie.language}</span></div>
+    <div class="movie-title-big">${movie.title}</div>
+    <div class="movie-meta-row">
+      <span class="imdb-badge">IMDb ${movie.rating}</span>
+      <span>📅 ${movie.year}</span>
+      <span>⏱️ ${movie.duration_min} min</span>
+      <span>🎬 ${movie.director}</span>
+      ${movie.streaming?`<span>📺 ${movie.streaming}</span>`:''}
+    </div>
+    <div class="movie-desc">${movie.description||'A critically acclaimed film.'}</div>
+    <div class="movie-info-chips">
+      ${(movie.genres||'').split('|').map(g=>`<span class="info-chip">🎭 ${g}</span>`).join('')}
+      ${(movie.tags||'').split(',').slice(0,3).map(t=>`<span class="info-chip">${t.trim()}</span>`).join('')}
+      ${movie.mood?`<span class="info-chip">🎭 ${movie.mood}</span>`:''}
+    </div>
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:16px">🎭 ${movie.cast_members||''}</div>
+    <div class="action-row">
+      <button class="btn-book" onclick="scrollToShowtimes()">🎟️ Book Tickets from ₹${movie.ticket_price||250}</button>
+      <button class="btn-rate" onclick="document.getElementById('rateOverlay').classList.add('open')">⭐ Rate Movie</button>
+    </div>
+  </div>`;
+  document.getElementById('showtimeSection').style.display='block';
+}
+
+async function loadCities(){
+  const r=await fetch('/api/cities');
+  const d=await r.json();
+  const cities=d.cities||['Mumbai','Bengaluru','Chennai','Pune'];
+  const bar=document.getElementById('cityFilter');
+  bar.innerHTML=['<button class="cfbtn active" onclick="filterCity(\'\',this)">All Cities</button>',
+    ...cities.map(c=>`<button class="cfbtn" onclick="filterCity('${c}',this)">${c}</button>`)].join('');
+  loadShowtimes('');
+}
+
+async function filterCity(city,btn){
+  document.querySelectorAll('.cfbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedCity=city;
+  loadShowtimes(city);
+}
+
+async function loadShowtimes(city){
+  document.getElementById('showtimesContainer').innerHTML='<div class="loader"><div class="spinner"></div></div>';
+  const today=new Date().toISOString().slice(0,10);
+  const r=await fetch(`/api/movies/${movieId}/showtimes?city=${city}&date=${today}`);
+  const d=await r.json();
+  const shows=d.showtimes||[];
+  if(!shows.length){
+    document.getElementById('showtimesContainer').innerHTML='<div style="text-align:center;padding:30px;color:var(--muted)">No shows available today for this location.</div>';
+    return;
+  }
+  // Group by venue
+  const byVenue={};
+  shows.forEach(s=>{if(!byVenue[s.venue_id])byVenue[s.venue_id]=[];byVenue[s.venue_id].push(s);});
+  document.getElementById('showtimesContainer').innerHTML=Object.values(byVenue).map(vshows=>{
+    const v=vshows[0];
+    const seatsLeft=v.available_seats;
+    return `<div class="showtime-venue">
+      <div class="venue-name-hdr">🎬 ${v.venue_name}</div>
+      <div class="venue-addr">📍 ${v.address}, ${v.city}</div>
+      <div class="amenities-row">${(v.amenities||'').split('|').map(a=>`<span class="am-chip">${a.trim()}</span>`).join('')}</div>
+      <div class="shows-row">${vshows.map(s=>`
+        <button class="show-btn" onclick="goBook(${s.id})">
+          <span class="show-time">${s.show_time}</span>
+          <span class="show-type">${s.screen_type}</span>
+          <span class="show-seats ${s.available_seats<30?'low':'ok'}">${s.available_seats} seats left</span>
+          <span class="show-price">₹${s.price}</span>
+        </button>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function scrollToShowtimes(){document.getElementById('showtimeSection').scrollIntoView({behavior:'smooth'});}
+function goBook(showtimeId){window.location.href='/book/'+showtimeId;}
+
+async function loadSimilar(){
+  const r=await fetch('/api/movies/'+movieId+'/similar');
+  const d=await r.json();
+  const sim=d.similar||[];
+  document.getElementById('similarSection').style.display='block';
+  document.getElementById('similarGrid').innerHTML=sim.map(m=>`
+  <div class="sm-card" onclick="window.location.href='/movie/${m.id}'">
+    <div class="sm-poster">${m.poster_emoji||'🎬'}</div>
+    <div class="sm-body">
+      <div class="sm-title">${m.title}</div>
+      <div class="sm-meta">⭐${m.rating||'?'} · ${m.language}</div>
+    </div>
+  </div>`).join('');
+}
+
+// Rating
+function setStar(v){selectedStar=v;document.querySelectorAll('.s').forEach((s,i)=>{s.style.filter=i<v?'none':'grayscale(1) brightness(.4)';s.style.transform=i<v?'scale(1.1)':'scale(1)'});}
+async function submitRate(){
+  if(!selectedStar){toast('Pick a star rating','error');return;}
+  const review=document.getElementById('reviewInp').value;
+  const r=await fetch('/api/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({movie_id:movieId,rating:selectedStar,review})});
+  const d=await r.json();
+  document.getElementById('rateOverlay').classList.remove('open');
+  if(d.success) toast(d.message,'success');
+  else toast(d.error||'Error','error');
+}
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+init();
+</script>
+</body>
+</html>

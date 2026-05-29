@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineAI Pro — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#f5c518;--red:#e50914;--dark:#0f0f0f;--dark2:#181818;--border:#2a2a2a;--muted:#999}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;
+background-image:radial-gradient(ellipse at 20% 50%,rgba(229,9,20,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(245,197,24,.05) 0%,transparent 50%)}
+.container{width:100%;max-width:560px;padding:40px 28px}
+.brand{text-align:center;margin-bottom:32px}
+.brand-name{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--gold)}
+.brand-sub{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.15em}
+.card{background:#181818;border:1px solid var(--border);border-radius:16px;padding:36px}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;margin-bottom:4px}
+.card-sub{color:var(--muted);font-size:.85rem;margin-bottom:28px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{margin-bottom:16px}
+label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:7px}
+input,select{width:100%;padding:12px 14px;background:rgba(255,255,255,.05);border:1.5px solid var(--border);
+  border-radius:8px;color:#fff;font-size:.9rem;outline:none;transition:all .2s;font-family:'Inter',sans-serif}
+input:focus,select:focus{border-color:var(--gold)}
+input::placeholder{color:#444}
+select option{background:#1a1a1a}
+.lang-section label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:10px}
+.lang-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lang-chip{padding:8px 6px;border-radius:8px;background:rgba(255,255,255,.05);border:1.5px solid var(--border);
+  font-size:.78rem;cursor:pointer;transition:all .15s;text-align:center;user-select:none}
+.lang-chip.sel{background:rgba(229,9,20,.12);border-color:var(--red);color:#ff8080}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;margin-top:4px}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:#c40812;box-shadow:0 6px 20px rgba(229,9,20,.3)}
+.link-row{text-align:center;color:var(--muted);font-size:.88rem;margin-top:14px}
+.link-row a{color:var(--gold);text-decoration:none;font-weight:600}
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:14px;font-size:.88rem;display:none}
+.alert-error{background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.3);color:#ff6b6b}
+.alert-success{background:rgba(39,174,96,.12);border:1px solid rgba(39,174,96,.3);color:#6be89a}
+.wallet-info{margin-top:8px;padding:10px 14px;background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.15);border-radius:8px;font-size:.82rem;color:#bbb}
+.wallet-info strong{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="brand">
+    <div class="brand-name">🎬 CineAI Pro</div>
+    <div class="brand-sub">Create Your Account</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Join CineAI Pro</div>
+    <div class="card-sub">Get AI movie recommendations + book theaters & malls</div>
+    <div class="alert alert-error" id="errMsg"></div>
+    <div class="alert alert-success" id="okMsg"></div>
+    <div class="row2">
+      <div class="form-group"><label>Full Name</label><input type="text" id="full_name" placeholder="Your name"/></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="phone" placeholder="10-digit number"/></div>
+    </div>
+    <div class="form-group"><label>Username</label><input type="text" id="username" placeholder="Choose a username"/></div>
+    <div class="form-group"><label>Email</label><input type="email" id="email" placeholder="your@email.com"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="password" placeholder="Min 6 characters"/></div>
+    <div class="lang-section form-group">
+      <label>Preferred Languages (select all you love)</label>
+      <div class="lang-grid">
+        <div class="lang-chip sel" data-l="English" onclick="this.classList.toggle('sel')">🇺🇸<br/>Hollywood</div>
+        <div class="lang-chip" data-l="Hindi" onclick="this.classList.toggle('sel')">🇮🇳<br/>Bollywood</div>
+        <div class="lang-chip" data-l="Korean" onclick="this.classList.toggle('sel')">🇰🇷<br/>Korean</div>
+        <div class="lang-chip" data-l="Tamil" onclick="this.classList.toggle('sel')">🎭<br/>Tamil</div>
+        <div class="lang-chip" data-l="Telugu" onclick="this.classList.toggle('sel')">🎭<br/>Telugu</div>
+        <div class="lang-chip" data-l="Spanish" onclick="this.classList.toggle('sel')">🇪🇸<br/>Spanish</div>
+        <div class="lang-chip" data-l="French" onclick="this.classList.toggle('sel')">🇫🇷<br/>French</div>
+        <div class="lang-chip" data-l="Japanese" onclick="this.classList.toggle('sel')">🇯🇵<br/>Japanese</div>
+      </div>
+    </div>
+    <div class="wallet-info">🎁 New accounts get <strong>₹1,000 wallet balance</strong> to book your first show!</div>
+    <button class="btn btn-primary" id="regBtn" onclick="doRegister()">Create Account & Start Booking</button>
+    <div class="link-row">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+</div>
+<script>
+async function doRegister(){
+  const btn=document.getElementById('regBtn');
+  const username=document.getElementById('username').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const full_name=document.getElementById('full_name').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const langs=[...document.querySelectorAll('.lang-chip.sel')].map(c=>c.dataset.l).join('|')||'English';
+  show('','');
+  if(!username||!email||!password){show('Please fill in username, email and password.','error');return;}
+  if(password.length<6){show('Password must be at least 6 characters.','error');return;}
+  btn.textContent='Creating account...';btn.disabled=true;
+  try{
+    const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username,email,password,full_name,phone,preferred_languages:langs})});
+    const d=await r.json();
+    if(d.success){
+      const lr=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+      const ld=await lr.json();
+      if(ld.success){show('Account created! Redirecting...','ok');setTimeout(()=>window.location.href='/dashboard',700);}
+      else{show('Account created. Please login.','ok');setTimeout(()=>window.location.href='/login',1200);}
+    }else{show(d.error||'Registration failed.','error');btn.textContent='Create Account & Start Booking';btn.disabled=false;}
+  }catch(e){show('Server error.','error');btn.textContent='Create Account & Start Booking';btn.disabled=false;}
+}
+function show(msg,type){
+  const e=document.getElementById('errMsg'),o=document.getElementById('okMsg');
+  e.style.display='none';o.style.display='none';
+  if(type==='error'){e.textContent=msg;e.style.display='block';}
+  if(type==='ok'){o.textContent=msg;o.style.display='block';}
+}
+</script>
+</body>
+</html>

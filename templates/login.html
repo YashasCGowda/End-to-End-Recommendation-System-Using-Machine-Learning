@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineAI Pro — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#f5c518;--red:#e50914;--dark:#0f0f0f;--dark2:#181818;--card:#1f1f1f;--border:#2a2a2a;--text:#fff;--muted:#999}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;display:flex}
+.cinema-bg{
+  flex:1;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0a0a0a 0%,#1a0505 40%,#0a0010 100%);
+}
+.film-strip{position:absolute;top:0;bottom:0;left:0;width:60px;
+  background:repeating-linear-gradient(to bottom,#111 0px,#111 60px,#1a1a1a 60px,#1a1a1a 80px);
+  opacity:.4}
+.film-strip::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,transparent 0px,transparent 20px,rgba(255,255,255,.05) 20px,rgba(255,255,255,.05) 25px,transparent 25px,transparent 55px,rgba(255,255,255,.05) 55px,rgba(255,255,255,.05) 60px)}
+.cinema-content{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:60px 60px 60px 100px}
+.brand{margin-bottom:40px}
+.brand-name{font-family:'Bebas Neue',sans-serif;font-size:5rem;color:var(--gold);letter-spacing:.05em;line-height:1}
+.brand-tagline{color:var(--muted);font-size:.9rem;text-transform:uppercase;letter-spacing:.2em;margin-top:4px}
+.cinema-features{display:flex;flex-direction:column;gap:20px}
+.feat{display:flex;align-items:center;gap:16px}
+.feat-icon{width:44px;height:44px;border-radius:8px;background:rgba(229,9,20,.15);
+  border:1px solid rgba(229,9,20,.3);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.feat-text strong{display:block;font-size:.95rem;margin-bottom:2px}
+.feat-text span{font-size:.82rem;color:var(--muted)}
+.movie-showcase{position:absolute;bottom:40px;left:100px;right:40px}
+.showcase-title{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}
+.movie-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:5px 14px;border-radius:20px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);font-size:.78rem;color:#ccc}
+.right-panel{width:460px;background:var(--dark2);display:flex;flex-direction:column;justify-content:center;padding:60px 48px;flex-shrink:0}
+.form-title{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.05em;margin-bottom:4px}
+.form-sub{color:var(--muted);font-size:.88rem;margin-bottom:32px}
+.form-group{margin-bottom:18px}
+label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600;margin-bottom:8px}
+input{width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1.5px solid var(--border);
+  border-radius:8px;color:#fff;font-size:.92rem;outline:none;transition:all .2s;font-family:'Inter',sans-serif}
+input:focus{border-color:var(--gold);background:rgba(245,197,24,.04)}
+input::placeholder{color:#444}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;letter-spacing:.02em}
+.btn-primary{background:var(--red);color:#fff;margin-top:4px}
+.btn-primary:hover{background:#c40812;transform:translateY(-1px);box-shadow:0 8px 24px rgba(229,9,20,.3)}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:.8rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.link-row{text-align:center;color:var(--muted);font-size:.88rem;margin-top:16px}
+.link-row a{color:var(--gold);text-decoration:none;font-weight:600}
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:14px;font-size:.88rem;display:none}
+.alert-error{background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.3);color:#ff6b6b}
+.alert-success{background:rgba(39,174,96,.12);border:1px solid rgba(39,174,96,.3);color:#6be89a}
+.demo-box{margin-top:24px;padding:14px;background:rgba(245,197,24,.06);border:1px solid rgba(245,197,24,.15);border-radius:8px;font-size:.82rem;color:#aaa;line-height:1.6}
+.demo-box strong{color:var(--gold);display:block;margin-bottom:6px}
+.demo-account{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.demo-account:last-child{border-bottom:none}
+.pwd-wrap{position:relative}
+.eye-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem}
+@media(max-width:850px){.cinema-bg{display:none}.right-panel{width:100%;padding:40px 28px}}
+</style>
+</head>
+<body>
+<div class="cinema-bg">
+  <div class="film-strip"></div>
+  <div class="cinema-content">
+    <div class="brand">
+      <div class="brand-name">🎬 CineAI Pro</div>
+      <div class="brand-tagline">AI-Powered Cinema Experience</div>
+    </div>
+    <div class="cinema-features">
+      <div class="feat"><div class="feat-icon">🤖</div><div class="feat-text"><strong>Smart Recommendations</strong><span>Hybrid ML across 8 languages</span></div></div>
+      <div class="feat"><div class="feat-icon">🎟️</div><div class="feat-text"><strong>Theater Booking</strong><span>Book seats at PVR, INOX, Cinepolis & more</span></div></div>
+      <div class="feat"><div class="feat-icon">🏪</div><div class="feat-text"><strong>Mall Experiences</strong><span>Dining, gaming, events at top malls</span></div></div>
+      <div class="feat"><div class="feat-icon">👑</div><div class="feat-text"><strong>Resume-Ready Project</strong><span>Netflix-style ML system with real booking</span></div></div>
+    </div>
+  </div>
+  <div class="movie-showcase">
+    <div class="showcase-title">Now Showing</div>
+    <div class="movie-pills">
+      <span class="pill">🦇 The Dark Knight</span><span class="pill">🔥 RRR</span>
+      <span class="pill">🚂 Train to Busan</span><span class="pill">💥 Oppenheimer</span>
+      <span class="pill">💣 Vikram</span><span class="pill">🌀 Spirited Away</span>
+      <span class="pill">🏠 Parasite</span><span class="pill">🌸 Amélie</span>
+    </div>
+  </div>
+</div>
+<div class="right-panel">
+  <div class="form-title">Sign In</div>
+  <div class="form-sub">Access your CineAI Pro account</div>
+  <div class="alert alert-error" id="errMsg"></div>
+  <div class="alert alert-success" id="okMsg"></div>
+  <div class="form-group"><label>Username or Email</label><input type="text" id="username" placeholder="Enter username or email"/></div>
+  <div class="form-group"><label>Password</label>
+    <div class="pwd-wrap">
+      <input type="password" id="password" placeholder="Enter password"/>
+      <button class="eye-btn" onclick="togglePwd()">👁</button>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">Sign In to CineAI</button>
+  <div class="link-row">New here? <a href="/register">Create account</a></div>
+  <div class="demo-box">
+    <strong>🎭 Demo Accounts</strong>
+    <div class="demo-account"><span>admin / Admin@123</span><span style="color:var(--gold)">Admin</span></div>
+    <div class="demo-account"><span>alice / Demo@123</span><span style="color:#888">Hollywood + Korean</span></div>
+    <div class="demo-account"><span>bob / Demo@123</span><span style="color:#888">Hindi + Tamil</span></div>
+    <div class="demo-account"><span>raj / Demo@123</span><span style="color:#888">Hindi + Telugu</span></div>
+  </div>
+</div>
+<script>
+function togglePwd(){const i=document.getElementById('password');i.type=i.type==='password'?'text':'password';}
+async function doLogin(){
+  const btn=document.getElementById('loginBtn');
+  const u=document.getElementById('username').value.trim();
+  const p=document.getElementById('password').value;
+  showMsg('','');
+  if(!u||!p){showMsg('Please enter username and password.','error');return;}
+  btn.textContent='Signing in...';btn.disabled=true;
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const d=await r.json();
+    if(d.success){showMsg('Login successful! Loading...','ok');setTimeout(()=>window.location.href='/dashboard',600);}
+    else{showMsg(d.error||'Login failed.','error');btn.textContent='Sign In to CineAI';btn.disabled=false;}
+  }catch(e){showMsg('Server error. Is the server running?','error');btn.textContent='Sign In to CineAI';btn.disabled=false;}
+}
+function showMsg(msg,type){
+  const e=document.getElementById('errMsg'),o=document.getElementById('okMsg');
+  e.style.display='none';o.style.display='none';
+  if(type==='error'){e.textContent=msg;e.style.display='block';}
+  if(type==='ok'){o.textContent=msg;o.style.display='block';}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+</script>
+</body>
+</html>

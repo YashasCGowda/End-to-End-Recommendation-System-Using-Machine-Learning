@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineAI Pro — Book Seats</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#f5c518;--red:#e50914;--dark:#0f0f0f;--card:#1a1a1a;--border:#2a2a2a;--muted:#888;--green:#27ae60}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#fff;min-height:100vh}
+.topbar{padding:14px 28px;background:#141414;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100}
+.back-btn{padding:8px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;color:#ddd;font-size:.85rem;cursor:pointer;font-family:'Inter',sans-serif}
+.back-btn:hover{background:rgba(255,255,255,.1)}
+.brand{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold)}
+.wallet-chip{margin-left:auto;padding:6px 14px;background:rgba(245,197,24,.08);border:1px solid rgba(245,197,24,.2);border-radius:20px;font-size:.82rem;color:var(--gold);font-weight:600}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:28px;max-width:1100px;margin:0 auto;padding:28px 24px}
+/* Movie Info Card */
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px;display:flex;gap:16px}
+.info-poster{font-size:3rem;width:70px;height:70px;background:linear-gradient(135deg,#1a1a2e,#2d1b2d);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.info-details h2{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;margin-bottom:4px}
+.info-meta{font-size:.82rem;color:var(--muted);line-height:1.7}
+.info-meta span{color:#ddd;font-weight:500}
+/* Screen */
+.screen-wrap{text-align:center;margin-bottom:32px}
+.screen-bar{height:8px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);border-radius:4px;margin-bottom:6px}
+.screen-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:var(--muted)}
+/* Seat Grid */
+.seat-grid{display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:24px}
+.seat-row{display:flex;align-items:center;gap:6px}
+.row-label{width:22px;text-align:center;font-size:.72rem;color:var(--muted);font-weight:600}
+.seat{width:30px;height:28px;border-radius:6px 6px 4px 4px;border:1.5px solid #333;background:#222;cursor:pointer;transition:all .15s;font-size:.6rem;display:flex;align-items:center;justify-content:center;color:transparent}
+.seat:hover:not(.booked):not(.selected){background:#3a3a4a;border-color:#555}
+.seat.selected{background:var(--red);border-color:var(--red);color:#fff}
+.seat.booked{background:#333;border-color:#2a2a2a;cursor:not-allowed;opacity:.4}
+.seat.premium{border-color:#4a3a00}
+.seat.premium:not(.booked):not(.selected){background:#2a2200}
+.seat.premium.selected{background:var(--gold);border-color:var(--gold);color:#000}
+/* Legend */
+.legend{display:flex;gap:18px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--muted)}
+.leg-box{width:22px;height:20px;border-radius:4px 4px 3px 3px;border:1.5px solid}
+.leg-available{background:#222;border-color:#333}
+.leg-selected{background:var(--red);border-color:var(--red)}
+.leg-booked{background:#333;border-color:#2a2a2a;opacity:.4}
+.leg-premium{background:#2a2200;border-color:#4a3a00}
+/* Snacks */
+.snacks-section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.snacks-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.05em;margin-bottom:14px;color:#ccc}
+.snack-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.snack-row:last-child{border-bottom:none}
+.snack-name{font-size:.88rem}
+.snack-price{font-size:.82rem;color:var(--gold)}
+.snack-controls{display:flex;align-items:center;gap:8px}
+.qty-btn{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid var(--border);color:#ddd;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.qty-btn:hover{background:rgba(229,9,20,.15);border-color:var(--red)}
+.qty-val{min-width:20px;text-align:center;font-size:.88rem;font-weight:600}
+/* Summary */
+.summary-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;position:sticky;top:80px}
+.summary-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.05em;margin-bottom:16px;color:#ccc}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.86rem}
+.sum-row:last-of-type{border-bottom:none}
+.sum-label{color:var(--muted)}
+.sum-val{font-weight:600}
+.sum-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:2px solid var(--border)}
+.sum-total-label{font-size:1rem;font-weight:700}
+.sum-total-val{font-size:1.3rem;font-weight:700;color:var(--gold)}
+.wallet-info{margin:14px 0;padding:10px 14px;background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.15);border-radius:8px;font-size:.82rem;color:#bbb}
+.book-btn{width:100%;padding:14px;background:var(--red);border:none;border-radius:10px;color:#fff;font-weight:700;font-size:1rem;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;margin-top:14px}
+.book-btn:hover{background:#c40812;transform:translateY(-1px);box-shadow:0 6px 20px rgba(229,9,20,.3)}
+.book-btn:disabled{background:#444;cursor:not-allowed;transform:none;box-shadow:none}
+.selected-seats-display{min-height:36px;padding:8px;background:rgba(229,9,20,.07);border:1px solid rgba(229,9,20,.15);border-radius:8px;margin:10px 0;font-size:.82rem;color:#ff8080;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seat-chip{padding:2px 8px;background:rgba(229,9,20,.15);border-radius:6px;font-size:.78rem}
+.loader{text-align:center;padding:40px;color:var(--muted)}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:.88rem;font-weight:600;z-index:9999;transform:translateY(100px);transition:transform .3s}
+.toast.show{transform:translateY(0)}
+.toast.success{background:var(--green);color:#fff}
+.toast.error{background:var(--red);color:#fff}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.summary-card{position:static}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="back-btn" onclick="history.back()">← Back</button>
+  <div class="brand">🎬 CineAI Pro — Book Seats</div>
+  <div class="wallet-chip" id="walletChip">💳 ₹—</div>
+</div>
+
+<div class="layout">
+  <div>
+    <div id="infoCard" class="info-card"><div class="loader"><div class="spinner"></div></div></div>
+
+    <div class="screen-wrap">
+      <div class="screen-bar"></div>
+      <div class="screen-label">🖥 Screen · All eyes this way</div>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item"><div class="leg-box leg-available"></div>Available</div>
+      <div class="leg-item"><div class="leg-box leg-selected"></div>Your Selection</div>
+      <div class="leg-item"><div class="leg-box leg-booked"></div>Booked</div>
+      <div class="leg-item"><div class="leg-box leg-premium"></div>Premium</div>
+    </div>
+
+    <div id="seatGrid" class="seat-grid"><div class="loader"><div class="spinner"></div>Loading seats...</div></div>
+
+    <div class="snacks-section" style="margin-top:20px">
+      <div class="snacks-title">🍿 Add Snacks (optional)</div>
+      <div id="snacksContainer"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="summary-card">
+      <div class="summary-title">📋 Booking Summary</div>
+      <div class="sum-row"><span class="sum-label">Movie</span><span class="sum-val" id="sumMovie">—</span></div>
+      <div class="sum-row"><span class="sum-label">Venue</span><span class="sum-val" id="sumVenue" style="text-align:right;max-width:180px;font-size:.8rem">—</span></div>
+      <div class="sum-row"><span class="sum-label">Date & Time</span><span class="sum-val" id="sumTime">—</span></div>
+      <div class="sum-row"><span class="sum-label">Screen</span><span class="sum-val" id="sumScreen">—</span></div>
+      <div class="sum-row"><span class="sum-label">Tickets</span><span class="sum-val" id="sumTickets">0 × ₹0</span></div>
+      <div class="sum-row"><span class="sum-label">Snacks</span><span class="sum-val" id="sumSnacks">₹0</span></div>
+      <div class="sum-total">
+        <span class="sum-total-label">Total</span>
+        <span class="sum-total-val" id="sumTotal">₹0</span>
+      </div>
+      <div class="selected-seats-display" id="seatsDisplay">
+        <span style="color:var(--muted)">Click seats to select...</span>
+      </div>
+      <div class="wallet-info">💳 Wallet: <strong id="walletBal" style="color:var(--gold)">₹—</strong><br/><span id="walletMsg" style="font-size:.78rem"></span></div>
+      <button class="book-btn" id="bookBtn" onclick="confirmBooking()" disabled>Select Seats to Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const showtimeId=parseInt(window.location.pathname.split('/').pop());
+let showtime=null, bookedSeats=new Set(), selectedSeats=new Set(), wallet=0;
+const snacks={
+  'Large Popcorn':160,'Small Popcorn':100,'Nachos':140,
+  'Cold Drink':80,'Water Bottle':40,'Combo (Popcorn+Drink)':220
+};
+const snackQty={};
+Object.keys(snacks).forEach(k=>snackQty[k]=0);
+
+async function init(){
+  const [wr,sr,bsr]=await Promise.all([
+    fetch('/api/wallet').then(r=>r.json()),
+    fetch('/api/showtime/'+showtimeId).then(r=>r.json()),
+    fetch('/api/showtime/'+showtimeId+'/seats').then(r=>r.json())
+  ]);
+  wallet=wr.balance||0;
+  document.getElementById('walletChip').textContent='💳 ₹'+wallet.toLocaleString('en-IN');
+  document.getElementById('walletBal').textContent='₹'+wallet.toLocaleString('en-IN');
+  showtime=sr;
+  bsr.booked_seats.forEach(s=>bookedSeats.add(s));
+  renderInfo();
+  renderSeats();
+  renderSnacks();
+  updateSummary();
+}
+
+function renderInfo(){
+  document.getElementById('infoCard').innerHTML=`
+  <div class="info-poster">${showtime.poster_emoji||'🎬'}</div>
+  <div class="info-details">
+    <h2>${showtime.movie_title}</h2>
+    <div class="info-meta">
+      📍 <span>${showtime.venue_name}</span>, ${showtime.city}<br/>
+      📅 <span>${showtime.show_date}</span> at <span>${showtime.show_time}</span><br/>
+      🖥️ <span>${showtime.screen_name||'Screen'}</span> · ${showtime.screen_type}<br/>
+      ⏱️ ${showtime.duration_min} min · 🌍 ${showtime.language||''}<br/>
+      🎟️ <span style="color:var(--gold)">₹${showtime.price} per seat</span> · <span style="color:${showtime.available_seats<30?'#ff8080':'#6be89a'}">${showtime.available_seats} seats available</span>
+    </div>
+  </div>`;
+  document.getElementById('sumMovie').textContent=showtime.movie_title;
+  document.getElementById('sumVenue').textContent=showtime.venue_name+', '+showtime.city;
+  document.getElementById('sumTime').textContent=showtime.show_date+' '+showtime.show_time;
+  document.getElementById('sumScreen').textContent=(showtime.screen_name||'Screen')+' · '+showtime.screen_type;
+}
+
+function renderSeats(){
+  const rows=showtime.total_rows||12, cols=showtime.seats_per_row||15;
+  const rowLetters='ABCDEFGHIJKLMNOPQRST';
+  let html='';
+  for(let r=0;r<rows;r++){
+    const letter=rowLetters[r];
+    const isPremium=r<3;
+    html+=`<div class="seat-row"><div class="row-label">${letter}</div>`;
+    // Aisle gap in middle
+    for(let c=1;c<=cols;c++){
+      const label=letter+c;
+      const isBooked=bookedSeats.has(label);
+      let cls='seat'+(isPremium?' premium':'')+(isBooked?' booked':'');
+      html+=`<div class="${cls}" id="seat-${label}" onclick="toggleSeat('${label}',${showtime.price}${isPremium?',true':''})" title="${label}${isPremium?' (Premium)':''}">${isBooked?'✗':''}</div>`;
+      if(c===7) html+='<div style="width:16px"></div>';
+    }
+    html+='</div>';
+  }
+  document.getElementById('seatGrid').innerHTML=html;
+}
+
+function toggleSeat(label, price, isPremium=false){
+  const el=document.getElementById('seat-'+label);
+  if(!el||el.classList.contains('booked')) return;
+  if(selectedSeats.has(label)){
+    selectedSeats.delete(label);
+    el.classList.remove('selected');
+  } else {
+    if(selectedSeats.size>=10){toast('Max 10 seats per booking','error');return;}
+    selectedSeats.add(label);
+    el.classList.add('selected');
+  }
+  updateSummary();
+}
+
+function renderSnacks(){
+  document.getElementById('snacksContainer').innerHTML=Object.entries(snacks).map(([name,price])=>`
+  <div class="snack-row">
+    <div><div class="snack-name">${name}</div><div class="snack-price">₹${price}</div></div>
+    <div class="snack-controls">
+      <button class="qty-btn" onclick="changeQty('${name}',-1)">−</button>
+      <div class="qty-val" id="qty-${name.replace(/ /g,'_')}">0</div>
+      <button class="qty-btn" onclick="changeQty('${name}',1)">+</button>
+    </div>
+  </div>`).join('');
+}
+
+function changeQty(name,delta){
+  snackQty[name]=Math.max(0,Math.min(10,(snackQty[name]||0)+delta));
+  document.getElementById('qty-'+name.replace(/ /g,'_')).textContent=snackQty[name];
+  updateSummary();
+}
+
+function updateSummary(){
+  const n=selectedSeats.size;
+  const ticketTotal=n*showtime.price;
+  const snackTotal=Object.entries(snackQty).reduce((s,[name,q])=>s+q*snacks[name],0);
+  const total=ticketTotal+snackTotal;
+  document.getElementById('sumTickets').textContent=`${n} × ₹${showtime.price} = ₹${ticketTotal}`;
+  document.getElementById('sumSnacks').textContent='₹'+snackTotal;
+  document.getElementById('sumTotal').textContent='₹'+total;
+  const sd=document.getElementById('seatsDisplay');
+  if(n===0){sd.innerHTML='<span style="color:var(--muted)">Click seats to select...</span>';}
+  else sd.innerHTML=[...selectedSeats].sort().map(s=>`<span class="seat-chip">${s}</span>`).join('');
+  const canPay=wallet>=total;
+  document.getElementById('walletMsg').textContent=canPay?`✅ You have enough balance`:`⚠️ Need ₹${(total-wallet).toFixed(0)} more`;
+  const btn=document.getElementById('bookBtn');
+  btn.disabled=n===0||!canPay;
+  btn.textContent=n===0?'Select Seats to Continue':(canPay?`Confirm & Pay ₹${total}`:`Insufficient Balance (₹${total})`);
+}
+
+async function confirmBooking(){
+  if(selectedSeats.size===0){toast('Please select at least one seat','error');return;}
+  const snackOrder=Object.entries(snackQty).filter(([,q])=>q>0).map(([n,q])=>`${n}×${q}`).join(', ');
+  const snackTotal=Object.entries(snackQty).reduce((s,[name,q])=>s+q*snacks[name],0);
+  const total=selectedSeats.size*showtime.price+snackTotal;
+  const btn=document.getElementById('bookBtn');
+  btn.textContent='Processing...';btn.disabled=true;
+  const r=await fetch('/api/booking',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      showtime_id:showtimeId,
+      seats:[...selectedSeats],
+      total_amount:total,
+      payment_method:'wallet',
+      snacks:snackOrder
+    })});
+  const d=await r.json();
+  if(d.success){
+    toast('🎉 '+d.message,'success');
+    setTimeout(()=>window.location.href='/bookings',2000);
+  } else {
+    toast(d.error||'Booking failed','error');
+    btn.disabled=false;
+    btn.textContent='Try Again';
+  }
+}
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+init();
+</script>
+</body>
+</html>

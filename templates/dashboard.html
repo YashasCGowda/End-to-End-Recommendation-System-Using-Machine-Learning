@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineAI Pro — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#f5c518;--red:#e50914;--dark:#0f0f0f;--dark2:#141414;--card:#1a1a1a;--border:#2a2a2a;--muted:#888;--sidebar:234px;--green:#27ae60;--blue:#2980b9;--purple:#8e44ad}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#fff;display:flex;min-height:100vh}
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--dark2);border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:200}
+.sb-brand{padding:18px 16px;border-bottom:1px solid var(--border)}
+.sb-logo{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--gold)}
+.sb-sub{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.sb-nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-sec{font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:#444;padding:12px 10px 4px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:.85rem;font-weight:500;text-decoration:none;border:none;background:none;width:100%;text-align:left;transition:all .14s;margin-bottom:1px}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#ddd}
+.nav-item.active{background:rgba(229,9,20,.12);color:#ff6b6b;border-left:3px solid var(--red)}
+.nav-icon{font-size:.95rem;width:20px;text-align:center}
+.sb-wallet{margin:10px;padding:12px;background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.15);border-radius:10px}
+.sb-wallet-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.sb-wallet-bal{font-size:1.2rem;font-weight:700;color:var(--gold)}
+.sb-wallet-btn{margin-top:6px;width:100%;padding:6px;background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.22);border-radius:6px;color:var(--gold);font-size:.74rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.sb-wallet-btn:hover{background:rgba(245,197,24,.22)}
+.sb-loyalty{margin:0 10px 10px;padding:10px 12px;background:rgba(142,68,173,.08);border:1px solid rgba(142,68,173,.2);border-radius:10px}
+.sb-loyalty-tier{font-size:.78rem;font-weight:700;color:#c39bd3}
+.sb-loyalty-pts{font-size:1rem;font-weight:700;color:#a855f7}
+.sb-loyalty-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px}
+.sb-loyalty-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#8e44ad,#c39bd3)}
+.sb-user{padding:12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--red),#ff6b6b);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#fff;flex-shrink:0}
+.sb-uname{font-size:.82rem;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:.67rem;color:var(--muted)}
+.logout-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.82rem;padding:3px}
+.logout-btn:hover{color:var(--red)}
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{padding:12px 24px;border-bottom:1px solid var(--border);background:var(--dark2);position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:12px}
+.topbar-title{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:#fff;letter-spacing:.05em;flex:1}
+.search-box{position:relative;width:300px}
+.search-box input{width:100%;padding:8px 14px 8px 34px;background:rgba(255,255,255,.06);border:1.5px solid var(--border);border-radius:20px;color:#fff;font-size:.83rem;outline:none;transition:all .2s}
+.search-box input:focus{border-color:var(--red)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem}
+/* Notification Bell */
+.notif-btn{position:relative;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all .15s}
+.notif-btn:hover{background:rgba(255,255,255,.1)}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:.6rem;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;display:none}
+/* SECTIONS */
+.section{display:none;padding:24px}
+.section.active{display:block}
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.stat-icon{font-size:1.3rem;margin-bottom:6px}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:var(--gold)}
+.stat-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+/* SECTION HEADER */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:.05em}
+.sec-sub{font-size:.78rem;color:var(--muted)}
+/* FILTER BAR */
+.filter-bar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.fbtn{padding:5px 13px;border-radius:18px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:.77rem;cursor:pointer;transition:all .14s;font-family:'Inter',sans-serif}
+.fbtn:hover,.fbtn.active{border-color:var(--red);color:#ff8080;background:rgba(229,9,20,.08)}
+.fbtn.kannada{border-color:rgba(255,200,0,.3);color:#ffd700}
+.fbtn.kannada.active{background:rgba(255,200,0,.1);border-color:#ffd700}
+/* MOVIE GRID */
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.movie-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.movie-card:hover{transform:translateY(-4px);border-color:rgba(229,9,20,.35);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.mc-poster{height:120px;display:flex;align-items:center;justify-content:center;font-size:3.2rem;background:linear-gradient(135deg,#1a1a2e,#2d1b2d);position:relative}
+.lang-tag{position:absolute;top:7px;left:7px;padding:2px 7px;border-radius:10px;font-size:.66rem;font-weight:700;text-transform:uppercase}
+.stream-tag{position:absolute;top:7px;right:7px;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.72);font-size:.67rem;color:#ccc}
+.ai-score{position:absolute;bottom:7px;right:7px;padding:2px 7px;background:rgba(229,9,20,.85);border-radius:7px;font-size:.68rem;font-weight:700;color:#fff}
+.award-badge{position:absolute;bottom:7px;left:7px;font-size:.7rem}
+.wl-btn{position:absolute;top:36px;right:7px;background:rgba(0,0,0,.6);border:none;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.75rem;transition:all .15s}
+.mc-body{padding:10px}
+.mc-title{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.mc-meta{display:flex;align-items:center;gap:7px;font-size:.73rem;color:var(--muted)}
+.mc-rating{color:var(--gold);font-weight:600}
+.mc-genres{font-size:.7rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-price{margin-top:5px;font-size:.74rem;font-weight:600;color:#6be89a}
+.mc-award{margin-top:3px;font-size:.68rem;color:#ffd700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* LANG COLORS */
+.lang-English{background:rgba(30,120,255,.25);color:#80aaff}
+.lang-Hindi{background:rgba(255,140,0,.25);color:#ffb84d}
+.lang-Korean{background:rgba(255,60,80,.25);color:#ff8090}
+.lang-Tamil{background:rgba(0,200,120,.25);color:#40e0a0}
+.lang-Telugu{background:rgba(160,0,255,.25);color:#c080ff}
+.lang-Spanish{background:rgba(220,80,0,.25);color:#ff9060}
+.lang-French{background:rgba(0,80,255,.25);color:#7090ff}
+.lang-Japanese{background:rgba(200,0,60,.25);color:#ff6080}
+.lang-Kannada{background:rgba(255,200,0,.25);color:#ffd700}
+/* MOOD PICKER */
+.mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.mood-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .2s}
+.mood-card:hover{transform:translateY(-2px);border-color:rgba(229,9,20,.4)}
+.mood-card.selected{border-color:var(--red);background:rgba(229,9,20,.08)}
+.mood-emoji{font-size:2.2rem;margin-bottom:8px}
+.mood-label{font-size:.85rem;font-weight:600}
+.mood-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+/* LOYALTY */
+.loyalty-hero{background:linear-gradient(135deg,rgba(142,68,173,.15),rgba(78,0,140,.08));border:1px solid rgba(142,68,173,.25);border-radius:14px;padding:24px;margin-bottom:20px;display:flex;align-items:center;gap:24px}
+.loyalty-tier-icon{font-size:3rem;width:70px;text-align:center}
+.loyalty-info{flex:1}
+.loyalty-tier-name{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;color:#c39bd3}
+.loyalty-pts{font-size:1rem;color:#ddd;margin-bottom:8px}
+.loyalty-pts strong{font-size:1.4rem;color:#a855f7}
+.loyalty-progress{background:rgba(255,255,255,.08);border-radius:6px;height:8px;overflow:hidden}
+.loyalty-fill{height:100%;background:linear-gradient(90deg,#8e44ad,#c39bd3);border-radius:6px;transition:width .6s ease}
+.loyalty-prog-label{font-size:.75rem;color:var(--muted);margin-top:5px}
+.loyalty-wallet-val{text-align:right}
+.loyalty-wallet-val strong{font-size:1.3rem;color:var(--gold);display:block}
+.loyalty-wallet-val span{font-size:.75rem;color:var(--muted)}
+.redeem-btn{margin-top:10px;padding:8px 20px;background:linear-gradient(135deg,#8e44ad,#a855f7);border:none;border-radius:8px;color:#fff;font-weight:700;font-size:.82rem;cursor:pointer;font-family:'Inter',sans-serif}
+.ledger-list{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.ledger-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.84rem}
+.ledger-row:last-child{border-bottom:none}
+.pts-earn{color:#6be89a;font-weight:600}
+.pts-redeem{color:#ff8080;font-weight:600}
+.tier-perks{background:rgba(142,68,173,.08);border:1px solid rgba(142,68,173,.2);border-radius:10px;padding:14px;margin-bottom:18px;font-size:.85rem;color:#c39bd3}
+.tier-perks strong{color:#a855f7}
+/* WATCHLIST */
+.wl-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:14px;margin-bottom:12px;align-items:flex-start}
+.wl-poster{font-size:2.2rem;width:54px;height:54px;background:linear-gradient(135deg,#1a1a2e,#2d1b2d);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wl-info{flex:1}
+.wl-title{font-size:.95rem;font-weight:700;margin-bottom:3px}
+.wl-meta{font-size:.8rem;color:var(--muted)}
+.wl-award{font-size:.75rem;color:#ffd700;margin-top:3px}
+.wl-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.wl-book-btn{padding:5px 14px;background:var(--red);border:none;border-radius:6px;color:#fff;font-size:.76rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif}
+.wl-rm-btn{padding:5px 12px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:.76rem;cursor:pointer;font-family:'Inter',sans-serif}
+/* NOTIFICATIONS */
+.notif-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;transition:border-color .15s}
+.notif-card.unread{border-color:rgba(229,9,20,.25);background:rgba(229,9,20,.03)}
+.notif-icon{font-size:1.3rem;width:38px;height:38px;background:rgba(255,255,255,.06);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-title{font-size:.88rem;font-weight:600;margin-bottom:3px}
+.notif-msg{font-size:.8rem;color:var(--muted)}
+.notif-time{font-size:.72rem;color:#444;margin-top:4px}
+/* OCCUPANCY BAR */
+.occ-bar-wrap{background:rgba(255,255,255,.06);border-radius:4px;height:6px;overflow:hidden;margin-top:5px}
+.occ-bar{height:100%;border-radius:4px;transition:width .5s ease}
+.occ-low{background:var(--green)}
+.occ-mid{background:var(--gold)}
+.occ-high{background:var(--red)}
+/* BOOKING CARDS */
+.booking-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start}
+.bk-poster{font-size:2.3rem;width:56px;height:56px;background:linear-gradient(135deg,#1a1a2e,#2d1b2d);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bk-info{flex:1}
+.bk-title{font-size:.95rem;font-weight:700;margin-bottom:4px}
+.bk-meta{font-size:.8rem;color:var(--muted);margin-bottom:7px;line-height:1.6}
+.bk-tags{display:flex;gap:7px;flex-wrap:wrap}
+.bk-tag{padding:2px 9px;border-radius:7px;font-size:.72rem;font-weight:600}
+.bk-confirmed{background:rgba(39,174,96,.15);color:#6be89a;border:1px solid rgba(39,174,96,.3)}
+.bk-cancelled{background:rgba(229,9,20,.12);color:#ff6b6b;border:1px solid rgba(229,9,20,.3)}
+.bk-ref{background:rgba(245,197,24,.1);color:var(--gold);border:1px solid rgba(245,197,24,.2)}
+.bk-pts{background:rgba(142,68,173,.15);color:#c39bd3;border:1px solid rgba(142,68,173,.3)}
+.bk-amount{margin-left:auto;text-align:right;flex-shrink:0}
+.bk-price{font-size:1.05rem;font-weight:700;color:var(--gold)}
+.cancel-btn{padding:5px 13px;background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.25);border-radius:6px;color:#ff6b6b;font-size:.74rem;cursor:pointer;margin-top:7px;font-family:'Inter',sans-serif}
+/* PROFILE */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.p-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.p-card h3{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.05em;margin-bottom:16px;color:#ccc}
+.form-group{margin-bottom:13px}
+.form-group label{display:block;font-size:.71rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:5px}
+.form-group input{width:100%;padding:10px 12px;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:8px;color:#fff;font-size:.86rem;outline:none;font-family:'Inter',sans-serif;transition:all .2s}
+.form-group input:focus{border-color:var(--gold)}
+.btn-save{padding:9px 22px;background:var(--red);border:none;border-radius:8px;color:#fff;font-weight:700;font-size:.82rem;cursor:pointer;font-family:'Inter',sans-serif}
+.lang-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px}
+.lp-chip{padding:6px 4px;border-radius:7px;background:rgba(255,255,255,.04);border:1.5px solid var(--border);font-size:.73rem;cursor:pointer;transition:all .14s;text-align:center;user-select:none}
+.lp-chip.sel{background:rgba(229,9,20,.1);border-color:var(--red);color:#ff8080}
+.lp-chip.kannada-chip{border-color:rgba(255,200,0,.3)}
+.lp-chip.kannada-chip.sel{background:rgba(255,200,0,.1);border-color:#ffd700;color:#ffd700}
+/* LOADER / EMPTY */
+.loader{text-align:center;padding:36px;color:var(--muted)}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:44px;color:var(--muted)}
+.empty-icon{font-size:2.3rem;margin-bottom:8px}
+/* ADMIN TABLE */
+.admin-tbl{width:100%;border-collapse:collapse}
+.admin-tbl th{text-align:left;padding:9px 13px;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border)}
+.admin-tbl td{padding:10px 13px;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.admin-tbl tr:hover td{background:rgba(255,255,255,.02)}
+.role-badge{padding:2px 7px;border-radius:9px;font-size:.7rem;font-weight:600}
+.role-admin{background:rgba(245,197,24,.15);color:var(--gold)}
+.role-user{background:rgba(255,255,255,.07);color:#888}
+.tier-badge{padding:2px 7px;border-radius:9px;font-size:.68rem;font-weight:600}
+.tier-Platinum{background:rgba(200,200,255,.15);color:#aaf}
+.tier-Gold{background:rgba(245,197,24,.15);color:var(--gold)}
+.tier-Silver{background:rgba(180,180,180,.12);color:#ccc}
+.tier-Bronze{background:rgba(150,80,0,.15);color:#cd7f32}
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;padding:11px 18px;border-radius:10px;font-size:.85rem;font-weight:600;z-index:9999;transform:translateY(100px);transition:transform .3s;max-width:300px}
+.toast.show{transform:translateY(0)}
+.toast.success{background:var(--green);color:#fff}
+.toast.error{background:var(--red);color:#fff}
+.toast.info{background:var(--blue);color:#fff}
+.toast.loyalty{background:var(--purple);color:#fff}
+/* MODALS */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.modal{background:#1a1a1a;border:1px solid var(--border);border-radius:16px;width:90%;max-width:520px;max-height:88vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.08);border:none;color:#aaa;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;z-index:10}
+.modal-close:hover{background:rgba(255,255,255,.15);color:#fff}
+.modal-body{padding:26px}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.05em;margin-bottom:3px}
+.modal-sub{font-size:.8rem;color:var(--muted);margin-bottom:18px}
+.amount-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.amt-btn{padding:9px;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:8px;color:#ddd;font-size:.88rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.amt-btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn-full{width:100%;padding:12px;border:none;border-radius:8px;font-size:.92rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;background:var(--gold);color:#000;margin-top:8px}
+.btn-full:hover{background:#e6b800}
+.mall-exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.exp-btn{padding:10px;border-radius:9px;border:1.5px solid var(--border);background:rgba(255,255,255,.04);cursor:pointer;text-align:center;font-size:.8rem;color:#ccc;transition:all .14s;font-family:'Inter',sans-serif}
+.exp-btn:hover,.exp-btn.sel{border-color:var(--red);background:rgba(229,9,20,.08);color:#fff}
+.venue-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:13px}
+.venue-name-h{font-size:.95rem;font-weight:700;margin-bottom:3px}
+.venue-meta{font-size:.78rem;color:var(--muted);margin-bottom:9px}
+.amenities-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.am-chip{padding:2px 8px;background:rgba(255,255,255,.06);border-radius:9px;font-size:.7rem;color:#aaa}
+.book-exp-btn{padding:8px 18px;background:var(--red);border:none;border-radius:8px;color:#fff;font-weight:700;font-size:.79rem;cursor:pointer;font-family:'Inter',sans-serif}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">🎬 CineAI Pro</div>
+    <div class="sb-sub">AI · Booking · 9 Languages</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sec">Discover</div>
+    <button class="nav-item active" onclick="show('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-item" onclick="show('foryou')"><span class="nav-icon">✨</span>For You</button>
+    <button class="nav-item" onclick="show('mood')"><span class="nav-icon">🎭</span>Mood Picks <span style="font-size:.6rem;background:rgba(229,9,20,.3);padding:1px 5px;border-radius:6px;margin-left:4px;color:#ff8080">AI</span></button>
+    <button class="nav-item" onclick="show('movies')"><span class="nav-icon">🎬</span>All Movies</button>
+    <button class="nav-item" onclick="show('trending')"><span class="nav-icon">🔥</span>Trending</button>
+    <div class="nav-sec">My Stuff</div>
+    <button class="nav-item" onclick="show('watchlist')"><span class="nav-icon">🔖</span>Watchlist</button>
+    <button class="nav-item" onclick="show('mybookings')"><span class="nav-icon">🎟️</span>My Bookings</button>
+    <button class="nav-item" onclick="show('malls')"><span class="nav-icon">🏪</span>Mall Experiences</button>
+    <button class="nav-item" onclick="show('ratings')"><span class="nav-icon">⭐</span>My Ratings</button>
+    <button class="nav-item" onclick="show('loyalty')"><span class="nav-icon">👑</span>Loyalty Rewards</button>
+    <div class="nav-sec">Account</div>
+    <button class="nav-item" onclick="show('profile')"><span class="nav-icon">👤</span>Profile</button>
+    <div id="adminNav" style="display:none">
+      <div class="nav-sec">Admin</div>
+      <button class="nav-item" onclick="show('admin')"><span class="nav-icon">📊</span>Dashboard</button>
+    </div>
+  </nav>
+  <div class="sb-wallet">
+    <div class="sb-wallet-label">💳 Wallet Balance</div>
+    <div class="sb-wallet-bal" id="walletBal">₹—</div>
+    <button class="sb-wallet-btn" onclick="openWalletModal()">+ Add Money</button>
+  </div>
+  <div class="sb-loyalty">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="sb-loyalty-tier" id="sbTier">Bronze 🥉</div>
+      <div class="sb-loyalty-pts" id="sbPts">—pts</div>
+    </div>
+    <div class="sb-loyalty-bar"><div class="sb-loyalty-fill" id="sbLoyaltyFill" style="width:0%"></div></div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-avatar" id="sbAvatar">U</div>
+    <div style="flex:1;min-width:0"><div class="sb-uname" id="sbName">Loading...</div><div class="sb-urole" id="sbRole">user</div></div>
+    <button class="logout-btn" onclick="doLogout()" title="Logout">⬅️</button>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topTitle">Home</div>
+    <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="searchInp" placeholder="Search movies, cast..." oninput="onSearch(this.value)"/></div>
+    <div class="notif-btn" onclick="show('notifications')" title="Notifications">🔔<div class="notif-badge" id="notifBadge">0</div></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="section active" id="sec-home">
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><div class="stat-icon">🎬</div><div class="stat-val" id="s-movies">—</div><div class="stat-label">Movies</div></div>
+      <div class="stat-card"><div class="stat-icon">🇰🇳</div><div class="stat-val" id="s-kannada">10</div><div class="stat-label">Kannada Films</div></div>
+      <div class="stat-card"><div class="stat-icon">🎟️</div><div class="stat-val" id="s-bookings">—</div><div class="stat-label">My Bookings</div></div>
+      <div class="stat-card"><div class="stat-icon">🔖</div><div class="stat-val" id="s-watchlist">—</div><div class="stat-label">Watchlist</div></div>
+      <div class="stat-card"><div class="stat-icon">👑</div><div class="stat-val" id="s-pts" style="font-size:1.4rem">—</div><div class="stat-label">Loyalty Pts</div></div>
+    </div>
+    <div class="sec-hdr"><div><div class="sec-title">✨ Recommended For You</div><div class="sec-sub">Hybrid AI · CF + Content-Based + SVD Matrix Factorization</div></div></div>
+    <div id="homeGrid" class="movie-grid"><div class="loader"><div class="spinner"></div>Loading AI picks...</div></div>
+  </div>
+
+  <!-- FOR YOU -->
+  <div class="section" id="sec-foryou">
+    <div class="sec-hdr"><div class="sec-title">✨ Personalised For You</div></div>
+    <div class="filter-bar">
+      <button class="fbtn active" onclick="filterRec('',this)">All</button>
+      <button class="fbtn kannada active-kannada" onclick="filterRec('Kannada',this)">🟡 Kannada</button>
+      <button class="fbtn" onclick="filterRec('English',this)">🇺🇸 Hollywood</button>
+      <button class="fbtn" onclick="filterRec('Hindi',this)">🇮🇳 Bollywood</button>
+      <button class="fbtn" onclick="filterRec('Korean',this)">🇰🇷 Korean</button>
+      <button class="fbtn" onclick="filterRec('Tamil',this)">🎭 Tamil</button>
+      <button class="fbtn" onclick="filterRec('Telugu',this)">🎭 Telugu</button>
+      <button class="fbtn" onclick="filterRec('Spanish',this)">🇪🇸 Spanish</button>
+      <button class="fbtn" onclick="filterRec('French',this)">🇫🇷 French</button>
+      <button class="fbtn" onclick="filterRec('Japanese',this)">🇯🇵 Japanese</button>
+    </div>
+    <div id="recGrid" class="movie-grid"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- MOOD PICKS (Feature 3) -->
+  <div class="section" id="sec-mood">
+    <div class="sec-hdr"><div class="sec-title">🎭 Mood-Based AI Picks</div><div class="sec-sub">Tell us how you feel — we'll find the perfect movie</div></div>
+    <div class="mood-grid">
+      <div class="mood-card" onclick="loadMood('happy',this)"><div class="mood-emoji">😄</div><div class="mood-label">Happy</div><div class="mood-sub">Feel-good & fun</div></div>
+      <div class="mood-card" onclick="loadMood('excited',this)"><div class="mood-emoji">🤩</div><div class="mood-label">Excited</div><div class="mood-sub">Action & epic</div></div>
+      <div class="mood-card" onclick="loadMood('romantic',this)"><div class="mood-emoji">💕</div><div class="mood-label">Romantic</div><div class="mood-sub">Love stories</div></div>
+      <div class="mood-card" onclick="loadMood('thriller',this)"><div class="mood-emoji">😱</div><div class="mood-label">Thriller</div><div class="mood-sub">Dark & intense</div></div>
+      <div class="mood-card" onclick="loadMood('sad',this)"><div class="mood-emoji">😢</div><div class="mood-label">Sad</div><div class="mood-sub">Emotional & touching</div></div>
+      <div class="mood-card" onclick="loadMood('chill',this)"><div class="mood-emoji">😌</div><div class="mood-label">Chill</div><div class="mood-sub">Light & easy</div></div>
+      <div class="mood-card" onclick="loadMood('inspired',this)"><div class="mood-emoji">💪</div><div class="mood-label">Inspired</div><div class="mood-sub">Motivational</div></div>
+      <div class="mood-card" onclick="loadMood('mystical',this)"><div class="mood-emoji">🌀</div><div class="mood-label">Mystical</div><div class="mood-sub">Folklore & fantasy</div></div>
+    </div>
+    <div id="moodGrid" class="movie-grid"><div class="empty-state"><div class="empty-icon">🎭</div>Pick a mood above to get AI-curated movies</div></div>
+  </div>
+
+  <!-- ALL MOVIES -->
+  <div class="section" id="sec-movies">
+    <div class="sec-hdr"><div class="sec-title">🎬 All Movies (9 Languages)</div></div>
+    <div class="filter-bar">
+      <button class="fbtn active" onclick="setLangFilter('',this)">All Languages</button>
+      <button class="fbtn kannada" onclick="setLangFilter('Kannada',this)">🟡 Kannada</button>
+      <button class="fbtn" onclick="setLangFilter('English',this)">🇺🇸 English</button>
+      <button class="fbtn" onclick="setLangFilter('Hindi',this)">🇮🇳 Hindi</button>
+      <button class="fbtn" onclick="setLangFilter('Korean',this)">🇰🇷 Korean</button>
+      <button class="fbtn" onclick="setLangFilter('Tamil',this)">🎭 Tamil</button>
+      <button class="fbtn" onclick="setLangFilter('Telugu',this)">🎭 Telugu</button>
+      <button class="fbtn" onclick="setLangFilter('Spanish',this)">🇪🇸 Spanish</button>
+      <button class="fbtn" onclick="setLangFilter('French',this)">🇫🇷 French</button>
+      <button class="fbtn" onclick="setLangFilter('Japanese',this)">🇯🇵 Japanese</button>
+    </div>
+    <div id="moviesGrid" class="movie-grid"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- TRENDING -->
+  <div class="section" id="sec-trending">
+    <div class="sec-hdr"><div class="sec-title">🔥 Trending Now</div></div>
+    <div class="filter-bar" id="trendBar">
+      <button class="fbtn active" onclick="loadTrending('',this)">All</button>
+      <button class="fbtn kannada" onclick="loadTrending('Kannada',this)">🟡 Kannada</button>
+      <button class="fbtn" onclick="loadTrending('English',this)">🇺🇸 Hollywood</button>
+      <button class="fbtn" onclick="loadTrending('Hindi',this)">🇮🇳 Bollywood</button>
+      <button class="fbtn" onclick="loadTrending('Korean',this)">🇰🇷 Korean</button>
+      <button class="fbtn" onclick="loadTrending('Tamil',this)">🎭 Tamil</button>
+      <button class="fbtn" onclick="loadTrending('Telugu',this)">🎭 Telugu</button>
+      <button class="fbtn" onclick="loadTrending('Japanese',this)">🇯🇵 Japanese</button>
+    </div>
+    <div id="trendGrid" class="movie-grid"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- WATCHLIST (Feature 1) -->
+  <div class="section" id="sec-watchlist">
+    <div class="sec-hdr"><div><div class="sec-title">🔖 My Watchlist</div><div class="sec-sub">Movies saved to watch later</div></div></div>
+    <div id="watchlistContent"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- MY BOOKINGS -->
+  <div class="section" id="sec-mybookings">
+    <div class="sec-hdr"><div class="sec-title">🎟️ My Bookings</div></div>
+    <div id="bookingsList"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+    <div class="sec-hdr" style="margin-top:24px"><div class="sec-title">🏪 Mall Bookings</div></div>
+    <div id="mallBookingsList"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- MALLS -->
+  <div class="section" id="sec-malls">
+    <div class="sec-hdr"><div class="sec-title">🏪 Mall Experiences</div><div class="sec-sub">Dining, gaming, events at top malls</div></div>
+    <div class="filter-bar">
+      <button class="fbtn active" onclick="loadMalls('',this)">All Cities</button>
+      <button class="fbtn" onclick="loadMalls('Mumbai',this)">Mumbai</button>
+      <button class="fbtn" onclick="loadMalls('Bengaluru',this)">Bengaluru</button>
+      <button class="fbtn" onclick="loadMalls('Chennai',this)">Chennai</button>
+      <button class="fbtn" onclick="loadMalls('Pune',this)">Pune</button>
+    </div>
+    <div id="mallsList"></div>
+  </div>
+
+  <!-- MY RATINGS -->
+  <div class="section" id="sec-ratings">
+    <div class="sec-hdr"><div class="sec-title">⭐ My Ratings</div></div>
+    <div id="ratingsList"></div>
+  </div>
+
+  <!-- LOYALTY (Feature 2) -->
+  <div class="section" id="sec-loyalty">
+    <div class="sec-hdr"><div class="sec-title">👑 Loyalty Rewards</div><div class="sec-sub">Earn points on every booking, rating, and activity</div></div>
+    <div id="loyaltyContent"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- NOTIFICATIONS (Feature 5) -->
+  <div class="section" id="sec-notifications">
+    <div class="sec-hdr"><div class="sec-title">🔔 Notifications</div>
+      <button class="fbtn" onclick="markAllRead()" style="font-size:.78rem">Mark all read</button>
+    </div>
+    <div id="notifList"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="section" id="sec-profile">
+    <div class="sec-hdr"><div class="sec-title">👤 My Profile</div></div>
+    <div class="profile-grid">
+      <div class="p-card">
+        <h3>📋 Personal Info</h3>
+        <div class="form-group"><label>Full Name</label><input type="text" id="pf-name"/></div>
+        <div class="form-group"><label>Email</label><input type="text" id="pf-email" readonly style="opacity:.5"/></div>
+        <div class="form-group"><label>Username</label><input type="text" id="pf-username" readonly style="opacity:.5"/></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="pf-phone"/></div>
+        <button class="btn-save" onclick="saveProfile()">Save Profile</button>
+      </div>
+      <div class="p-card">
+        <h3>🌍 Language Preferences</h3>
+        <div class="lang-picker" id="pfLangs">
+          <div class="lp-chip kannada-chip" data-l="Kannada" onclick="this.classList.toggle('sel')">🟡 Kannada</div>
+          <div class="lp-chip" data-l="English" onclick="this.classList.toggle('sel')">🇺🇸 Hollywood</div>
+          <div class="lp-chip" data-l="Hindi" onclick="this.classList.toggle('sel')">🇮🇳 Bollywood</div>
+          <div class="lp-chip" data-l="Korean" onclick="this.classList.toggle('sel')">🇰🇷 Korean</div>
+          <div class="lp-chip" data-l="Tamil" onclick="this.classList.toggle('sel')">🎭 Tamil</div>
+          <div class="lp-chip" data-l="Telugu" onclick="this.classList.toggle('sel')">🎭 Telugu</div>
+          <div class="lp-chip" data-l="Spanish" onclick="this.classList.toggle('sel')">🇪🇸 Spanish</div>
+          <div class="lp-chip" data-l="French" onclick="this.classList.toggle('sel')">🇫🇷 French</div>
+          <div class="lp-chip" data-l="Japanese" onclick="this.classList.toggle('sel')">🇯🇵 Japanese</div>
+        </div>
+        <button class="btn-save" style="margin-top:14px" onclick="saveLangs()">Save Languages</button>
+      </div>
+      <div class="p-card">
+        <h3>🔒 Change Password</h3>
+        <div class="form-group"><label>Current Password</label><input type="password" id="pf-old"/></div>
+        <div class="form-group"><label>New Password</label><input type="password" id="pf-new" placeholder="Min 6 characters"/></div>
+        <button class="btn-save" onclick="changePwd()">Update Password</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="section" id="sec-admin">
+    <div class="sec-hdr"><div class="sec-title">📊 Admin Dashboard</div></div>
+    <div class="stats-grid" id="adminStats"></div>
+    <!-- Occupancy Heatmap (Feature 4) -->
+    <div class="sec-hdr" style="margin-top:8px"><div class="sec-title">📈 Venue Occupancy Heatmap</div></div>
+    <div id="occupancyList" style="margin-bottom:24px"></div>
+    <div class="sec-hdr"><div class="sec-title">👥 All Users</div></div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:auto">
+      <table class="admin-tbl"><thead><tr><th>#</th><th>User</th><th>Role</th><th>Tier</th><th>Wallet</th><th>Pts</th><th>Bookings</th><th>Spent</th></tr></thead>
+      <tbody id="adminUsers"></tbody></table>
+    </div>
+  </div>
+</main>
+
+<!-- Wallet Modal -->
+<div class="overlay" id="walletModal" onclick="closeOv(event,'walletModal')">
+  <div class="modal"><button class="modal-close" onclick="closeId('walletModal')">✕</button>
+    <div class="modal-body">
+      <div class="modal-title">💳 Add Money to Wallet</div>
+      <div class="modal-sub">Add funds to book shows and experiences</div>
+      <div class="amount-grid">
+        <button class="amt-btn" onclick="setAmt(100)">₹100</button><button class="amt-btn" onclick="setAmt(200)">₹200</button>
+        <button class="amt-btn" onclick="setAmt(500)">₹500</button><button class="amt-btn" onclick="setAmt(1000)">₹1,000</button>
+        <button class="amt-btn" onclick="setAmt(2000)">₹2,000</button><button class="amt-btn" onclick="setAmt(5000)">₹5,000</button>
+      </div>
+      <div class="form-group"><label>Custom Amount (₹1 – ₹10,000)</label><input type="number" id="customAmt" placeholder="Enter amount"/></div>
+      <button class="btn-full" onclick="addMoney()">Add to Wallet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mall Booking Modal -->
+<div class="overlay" id="mallModal" onclick="closeOv(event,'mallModal')">
+  <div class="modal"><button class="modal-close" onclick="closeId('mallModal')">✕</button>
+    <div class="modal-body">
+      <div class="modal-title" id="mallModalTitle">Book Experience</div>
+      <div class="modal-sub" id="mallModalSub"></div>
+      <div class="form-group"><label>Experience Type</label>
+        <div class="mall-exp-grid">
+          <button class="exp-btn sel" data-exp="dining" onclick="selExp(this)">🍽️ Fine Dining<br/><span style="font-size:.7rem;color:var(--muted)">₹600/person</span></button>
+          <button class="exp-btn" data-exp="food-court" onclick="selExp(this)">🍕 Food Court<br/><span style="font-size:.7rem;color:var(--muted)">₹300/person</span></button>
+          <button class="exp-btn" data-exp="gaming" onclick="selExp(this)">🎮 Gaming Zone<br/><span style="font-size:.7rem;color:var(--muted)">₹350/person</span></button>
+          <button class="exp-btn" data-exp="events" onclick="selExp(this)">🎉 Events<br/><span style="font-size:.7rem;color:var(--muted)">₹500/person</span></button>
+          <button class="exp-btn" data-exp="vr" onclick="selExp(this)">🥽 VR Zone<br/><span style="font-size:.7rem;color:var(--muted)">₹500/person</span></button>
+        </div>
+      </div>
+      <div class="form-group"><label>Date & Time</label><input type="datetime-local" id="expDateTime"/></div>
+      <div class="form-group"><label>Persons</label><input type="number" id="expPersons" value="2" min="1" max="20" oninput="updateMallEst()"/></div>
+      <div class="form-group"><label>Special Notes</label><input type="text" id="expNotes" placeholder="Any special requests..."/></div>
+      <div style="padding:10px 14px;background:rgba(245,197,24,.06);border:1px solid rgba(245,197,24,.12);border-radius:8px;margin:10px 0;font-size:.83rem">
+        <strong style="color:var(--gold)">Estimated Total:</strong> <span id="mallEst">₹1,200</span>
+        <span style="font-size:.72rem;color:var(--muted);margin-left:8px">+ loyalty points!</span>
+      </div>
+      <button class="btn-full" onclick="confirmMall()">Confirm & Pay</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rate Modal -->
+<div class="overlay" id="rateModal" onclick="closeOv(event,'rateModal')">
+  <div class="modal"><button class="modal-close" onclick="closeId('rateModal')">✕</button>
+    <div class="modal-body">
+      <div class="modal-title" id="rateTitle">Rate Movie</div>
+      <div class="modal-sub">Your rating improves AI recommendations · +5 loyalty points!</div>
+      <div style="display:flex;gap:12px;justify-content:center;margin:18px 0" id="stars">
+        <span class="s" data-v="1" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(1)">⭐</span>
+        <span class="s" data-v="2" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(2)">⭐</span>
+        <span class="s" data-v="3" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(3)">⭐</span>
+        <span class="s" data-v="4" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(4)">⭐</span>
+        <span class="s" data-v="5" style="font-size:2rem;cursor:pointer;filter:grayscale(1) brightness(.4);transition:all .15s" onclick="setStar(5)">⭐</span>
+      </div>
+      <div class="form-group"><label>Review (optional)</label><input type="text" id="reviewText" placeholder="Share your thoughts..."/></div>
+      <button class="btn-full" onclick="submitRate()">Submit Rating</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser=null, walletBal=0, selectedStar=0, ratingMovieId=null, mallVenueId=null, selectedLangFilter='';
+const LANGS={English:'🇺🇸',Hindi:'🇮🇳',Korean:'🇰🇷',Tamil:'🎭',Telugu:'🎭',Spanish:'🇪🇸',French:'🇫🇷',Japanese:'🇯🇵',Kannada:'🟡'};
+const EXP_PRICES={dining:600,'food-court':300,gaming:350,events:500,vr:500};
+
+async function init(){
+  const r=await fetch('/api/auth/me');
+  if(!r.ok){window.location.href='/login';return;}
+  currentUser=await r.json();
+  document.getElementById('sbName').textContent=currentUser.full_name||currentUser.username;
+  document.getElementById('sbRole').textContent=currentUser.loyalty_tier||currentUser.role;
+  document.getElementById('sbAvatar').textContent=(currentUser.full_name||currentUser.username)[0].toUpperCase();
+  if(currentUser.role==='admin') document.getElementById('adminNav').style.display='block';
+  loadWallet(); loadLoyaltySidebar(); loadNotifCount(); loadStats(); loadHomeRecs();
+}
+
+async function loadWallet(){
+  const r=await fetch('/api/wallet'); const d=await r.json();
+  walletBal=d.balance||0;
+  document.getElementById('walletBal').textContent='₹'+walletBal.toLocaleString('en-IN');
+}
+
+async function loadLoyaltySidebar(){
+  const r=await fetch('/api/loyalty'); const d=await r.json();
+  const icons={Bronze:'🥉',Silver:'🥈',Gold:'🥇',Platinum:'💎'};
+  document.getElementById('sbTier').textContent=(icons[d.tier]||'')+' '+d.tier;
+  document.getElementById('sbPts').textContent=d.points+'pts';
+  document.getElementById('s-pts').textContent=d.points;
+  const pct=d.next_tier?Math.min(100,((d.points-(d.points-d.points_to_next+(d.points_to_next>0?0:0)))/1000)*100):100;
+  // simple fill based on tier
+  const fills={Bronze:Math.min(100,(d.points/200)*100),Silver:Math.min(100,((d.points-200)/300)*100),Gold:Math.min(100,((d.points-500)/500)*100),Platinum:100};
+  document.getElementById('sbLoyaltyFill').style.width=(fills[d.tier]||0)+'%';
+}
+
+async function loadNotifCount(){
+  const r=await fetch('/api/notifications/unread'); const d=await r.json();
+  const badge=document.getElementById('notifBadge');
+  if(d.count>0){badge.textContent=d.count;badge.style.display='flex';}
+  else badge.style.display='none';
+}
+
+async function loadStats(){
+  const [mr,rr,br,wlr]=await Promise.all([
+    fetch('/api/movies').then(r=>r.json()),
+    fetch('/api/my_ratings').then(r=>r.json()),
+    fetch('/api/bookings').then(r=>r.json()),
+    fetch('/api/watchlist').then(r=>r.json()),
+  ]);
+  document.getElementById('s-movies').textContent=mr.count||'—';
+  document.getElementById('s-bookings').textContent=(br.bookings||[]).length;
+  document.getElementById('s-watchlist').textContent=(wlr.watchlist||[]).length;
+}
+
+// Recommendations
+async function loadHomeRecs(){
+  const r=await fetch('/api/recommend?n=12');
+  const d=await r.json();
+  document.getElementById('homeGrid').innerHTML=renderGrid(d.recommendations||[],'ai_score');
+}
+
+async function filterRec(lang,btn){
+  document.querySelectorAll('#sec-foryou .fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('recGrid').innerHTML='<div class="loader"><div class="spinner"></div></div>';
+  const r=await fetch('/api/recommend?n=24&language='+lang); const d=await r.json();
+  document.getElementById('recGrid').innerHTML=renderGrid(d.recommendations||[],'ai_score');
+}
+
+// Mood Engine (Feature 3)
+async function loadMood(mood,card){
+  document.querySelectorAll('.mood-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('moodGrid').innerHTML='<div class="loader"><div class="spinner"></div>Finding '+mood+' movies...</div>';
+  const r=await fetch('/api/mood/'+mood); const d=await r.json();
+  document.getElementById('moodGrid').innerHTML=renderGrid(d.movies||[]);
+  toast('🎭 '+mood.charAt(0).toUpperCase()+mood.slice(1)+' picks loaded!','info');
+}
+
+// All Movies
+let filterLang='';
+function setLangFilter(lang,btn){
+  filterLang=lang;
+  document.querySelectorAll('#sec-movies .fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); loadMovies();
+}
+async function loadMovies(){
+  const search=document.getElementById('searchInp').value;
+  document.getElementById('moviesGrid').innerHTML='<div class="loader"><div class="spinner"></div>Loading...</div>';
+  const r=await fetch(`/api/movies?language=${filterLang}&search=${search}&limit=50`); const d=await r.json();
+  document.getElementById('moviesGrid').innerHTML=renderGrid(d.movies||[]);
+}
+
+// Trending
+async function loadTrending(lang,btn){
+  document.querySelectorAll('#trendBar .fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const r=await fetch('/api/trending?language='+lang); const d=await r.json();
+  document.getElementById('trendGrid').innerHTML=renderGrid(d.movies||[]);
+}
+
+// Movie Card Renderer
+function renderGrid(movies,scoreKey){
+  if(!movies||!movies.length) return '<div class="empty-state"><div class="empty-icon">🎬</div>No movies found.</div>';
+  return movies.map(m=>`
+  <div class="movie-card" onclick="openMovie(${m.id})">
+    <div class="mc-poster">
+      ${m.poster_emoji||'🎬'}
+      <span class="lang-tag lang-${m.language}">${LANGS[m.language]||'🎬'} ${m.language}</span>
+      ${m.streaming?`<span class="stream-tag">${m.streaming}</span>`:''}
+      ${scoreKey&&m[scoreKey]!=null?`<span class="ai-score">AI ${(m[scoreKey]*100).toFixed(0)}%</span>`:''}
+      ${m.awards?`<span class="award-badge" title="${m.awards}">🏆</span>`:''}
+      <button class="wl-btn" onclick="event.stopPropagation();toggleWatchlist(${m.id},this)" title="Add to Watchlist">🔖</button>
+    </div>
+    <div class="mc-body">
+      <div class="mc-title" title="${m.title}">${m.title}</div>
+      <div class="mc-meta"><span class="mc-rating">⭐${m.rating}</span><span>${m.year||''}</span><span>${m.duration_min||'?'}min</span></div>
+      <div class="mc-genres">${(m.genres||'').replace(/\|/g,' · ')}</div>
+      <div class="mc-price">🎟️ From ₹${m.ticket_price||250}</div>
+      ${m.awards?`<div class="mc-award" title="${m.awards}">🏆 ${m.awards.substring(0,40)}</div>`:''}
+    </div>
+  </div>`).join('');
+}
+
+function openMovie(id){window.location.href='/movie/'+id;}
+
+// Watchlist (Feature 1)
+async function toggleWatchlist(movieId, btn){
+  const r=await fetch('/api/watchlist/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({movie_id:movieId})});
+  const d=await r.json();
+  if(d.success){toast(d.message,'info');btn.style.background='rgba(229,9,20,.3)';loadStats();}
+}
+
+async function loadWatchlist(){
+  const r=await fetch('/api/watchlist'); const d=await r.json();
+  const el=document.getElementById('watchlistContent'); const items=d.watchlist||[];
+  if(!items.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🔖</div>No movies in your watchlist yet.<br/>Click 🔖 on any movie card to save it.</div>';return;}
+  el.innerHTML=items.map(m=>`
+  <div class="wl-card">
+    <div class="wl-poster" onclick="openMovie(${m.movie_id})" style="cursor:pointer">${m.poster_emoji||'🎬'}</div>
+    <div class="wl-info">
+      <div class="wl-title">${m.title}</div>
+      <div class="wl-meta">⭐${m.rating} · ${m.language} · ${m.year||''} · ${m.duration_min}min</div>
+      <div class="wl-meta">${(m.genres||'').replace(/\|/g,' · ')}</div>
+      ${m.awards?`<div class="wl-award">🏆 ${m.awards}</div>`:''}
+      <div class="wl-actions">
+        <button class="wl-book-btn" onclick="openMovie(${m.movie_id})">🎟️ Book Tickets</button>
+        <button class="wl-rm-btn" onclick="removeWatchlist(${m.movie_id})">Remove</button>
+      </div>
+    </div>
+    <div style="text-align:right;flex-shrink:0"><div style="font-size:.9rem;font-weight:700;color:var(--gold)">₹${m.ticket_price}</div><div style="font-size:.72rem;color:var(--muted)">${m.streaming||''}</div></div>
+  </div>`).join('');
+}
+
+async function removeWatchlist(movieId){
+  await fetch('/api/watchlist/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({movie_id:movieId})});
+  toast('Removed from watchlist','info'); loadWatchlist(); loadStats();
+}
+
+// Bookings
+async function loadMyBookings(){
+  const [br,mr]=await Promise.all([fetch('/api/bookings').then(r=>r.json()),fetch('/api/mall/bookings').then(r=>r.json())]);
+  const bk=br.bookings||[];
+  document.getElementById('bookingsList').innerHTML=bk.length?bk.map(b=>`
+  <div class="booking-card">
+    <div class="bk-poster">${b.poster_emoji||'🎬'}</div>
+    <div class="bk-info">
+      <div class="bk-title">${b.movie_title}</div>
+      <div class="bk-meta">📍 ${b.venue_name}, ${b.city} · ${b.screen_type}<br/>📅 ${b.show_date} at ${b.show_time}<br/>💺 ${b.seats_booked}${b.snacks_order?'<br/>🍿 '+b.snacks_order:''}</div>
+      <div class="bk-tags">
+        <span class="bk-tag bk-ref">#${b.booking_ref}</span>
+        <span class="bk-tag ${b.booking_status==='confirmed'?'bk-confirmed':'bk-cancelled'}">${b.booking_status.toUpperCase()}</span>
+        ${b.points_earned?`<span class="bk-tag bk-pts">+${b.points_earned}pts</span>`:''}
+      </div>
+      ${b.booking_status==='confirmed'?`<button class="cancel-btn" onclick="cancelBk('${b.booking_ref}')">Cancel (85% refund)</button>`:''}
+    </div>
+    <div class="bk-amount"><div class="bk-price">₹${b.total_amount}</div><div style="font-size:.73rem;color:var(--muted)">${b.payment_method}</div></div>
+  </div>`).join(''):'<div class="empty-state"><div class="empty-icon">🎟️</div>No bookings yet.</div>';
+
+  const mb=mr.bookings||[];
+  document.getElementById('mallBookingsList').innerHTML=mb.length?mb.map(b=>`
+  <div class="booking-card">
+    <div class="bk-poster">🏪</div>
+    <div class="bk-info">
+      <div class="bk-title">${b.venue_name}</div>
+      <div class="bk-meta">📍 ${b.city} · 🗓️ ${b.date_time}<br/>👥 ${b.num_persons} person(s) · ${b.experience_type}${b.notes?'<br/>📝 '+b.notes:''}</div>
+      <div class="bk-tags"><span class="bk-tag bk-ref">#${b.booking_ref}</span><span class="bk-tag bk-confirmed">${b.status.toUpperCase()}</span></div>
+    </div>
+    <div class="bk-amount"><div class="bk-price">₹${b.total_amount}</div></div>
+  </div>`).join(''):'<div class="empty-state"><div class="empty-icon">🏪</div>No mall bookings yet.</div>';
+}
+
+async function cancelBk(ref){
+  if(!confirm('Cancel? 85% refund to wallet.')) return;
+  const r=await fetch('/api/booking/'+ref+'/cancel',{method:'POST'}); const d=await r.json();
+  if(d.success){toast('Cancelled. ₹'+d.refund+' refunded!','success');loadMyBookings();loadWallet();loadLoyaltySidebar();}
+  else toast(d.error||'Error','error');
+}
+
+// Malls
+async function loadMalls(city,btn){
+  document.querySelectorAll('#sec-malls .fbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  const r=await fetch('/api/venues?type=mall&city='+city); const d=await r.json();
+  document.getElementById('mallsList').innerHTML=(d.venues||[]).map(v=>`
+  <div class="venue-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="venue-name-h">🏪 ${v.name}</div><div class="venue-meta">📍 ${v.address}, ${v.city}</div></div>
+      <div style="color:var(--gold);font-size:.85rem">⭐ ${v.rating}</div>
+    </div>
+    <div class="amenities-row">${(v.amenities||'').split('|').map(a=>`<span class="am-chip">${a.trim()}</span>`).join('')}</div>
+    <button class="book-exp-btn" onclick="openMallModal(${v.id},'${v.name}','${v.city}')">Book Experience</button>
+  </div>`).join('')||'<div class="empty-state"><div class="empty-icon">🏪</div>No venues in this city.</div>';
+}
+
+function openMallModal(vid,name,city){
+  mallVenueId=vid;
+  document.getElementById('mallModalTitle').textContent='Book at '+name;
+  document.getElementById('mallModalSub').textContent='📍 '+city;
+  const now=new Date(); now.setHours(now.getHours()+2);
+  document.getElementById('expDateTime').value=now.toISOString().slice(0,16);
+  updateMallEst(); document.getElementById('mallModal').classList.add('open');
+}
+function selExp(btn){document.querySelectorAll('.exp-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');updateMallEst();}
+function updateMallEst(){
+  const exp=(document.querySelector('.exp-btn.sel')||{dataset:{exp:'dining'}}).dataset.exp;
+  const n=parseInt(document.getElementById('expPersons').value)||2;
+  document.getElementById('mallEst').textContent='₹'+(EXP_PRICES[exp]||400)*n;
+}
+async function confirmMall(){
+  if(!mallVenueId) return;
+  const exp=(document.querySelector('.exp-btn.sel')||{dataset:{exp:'dining'}}).dataset.exp;
+  const dt=document.getElementById('expDateTime').value;
+  const n=parseInt(document.getElementById('expPersons').value)||2;
+  const notes=document.getElementById('expNotes').value;
+  const amt=(EXP_PRICES[exp]||400)*n;
+  const r=await fetch('/api/mall/book',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({venue_id:mallVenueId,experience_type:exp,date_time:dt,num_persons:n,total_amount:amt,notes})});
+  const d=await r.json();
+  closeId('mallModal');
+  if(d.success){toast(d.message,'success');loadWallet();loadLoyaltySidebar();}
+  else toast(d.error||'Error','error');
+}
+
+// Ratings
+async function loadMyRatings(){
+  const r=await fetch('/api/my_ratings'); const d=await r.json(); const ratings=d.ratings||[];
+  const el=document.getElementById('ratingsList');
+  if(!ratings.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">⭐</div>No ratings yet. Rate movies for +5 loyalty points each!</div>';return;}
+  el.innerHTML='<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px">'+ratings.map(r=>`
+  <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+    <div style="font-size:1.8rem;width:46px;height:46px;background:linear-gradient(135deg,#1a1a2e,#2d1b2d);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" onclick="openMovie(${r.movie_id})">${r.poster_emoji||'🎬'}</div>
+    <div style="flex:1">
+      <div style="font-weight:600;font-size:.88rem">${r.title}</div>
+      <div style="font-size:.74rem;color:var(--muted)">${r.language} · ${(r.genres||'').replace(/\|/g,' · ')}</div>
+      ${r.review?`<div style="font-size:.76rem;color:#aaa;font-style:italic">"${r.review}"</div>`:''}
+    </div>
+    <div style="text-align:right"><div style="color:var(--gold)">${'⭐'.repeat(Math.round(r.rating))}</div><div style="font-size:.74rem;color:var(--muted)">${r.rating}/5</div></div>
+  </div>`).join('')+'</div>';
+}
+
+function openRateModal(movieId,title){ratingMovieId=movieId;selectedStar=0;document.getElementById('rateTitle').textContent='Rate: '+title;updateStarUI(0);document.getElementById('reviewText').value='';document.getElementById('rateModal').classList.add('open');}
+function setStar(v){selectedStar=v;updateStarUI(v);}
+function updateStarUI(v){document.querySelectorAll('.s').forEach((s,i)=>{s.style.filter=i<v?'none':'grayscale(1) brightness(.4)';s.style.transform=i<v?'scale(1.1)':'scale(1)'});}
+async function submitRate(){
+  if(!selectedStar||!ratingMovieId){toast('Pick a star rating','error');return;}
+  const r=await fetch('/api/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({movie_id:ratingMovieId,rating:selectedStar,review:document.getElementById('reviewText').value})});
+  const d=await r.json(); closeId('rateModal');
+  if(d.success){toast(d.message+' +5 loyalty pts!','loyalty');loadLoyaltySidebar();}
+  else toast(d.error||'Error','error');
+}
+
+// Loyalty (Feature 2)
+async function loadLoyalty(){
+  const r=await fetch('/api/loyalty'); const d=await r.json();
+  const icons={Bronze:'🥉',Silver:'🥈',Gold:'🥇',Platinum:'💎'};
+  document.getElementById('loyaltyContent').innerHTML=`
+  <div class="tier-perks"><strong>Your ${d.tier} Perk:</strong> ${d.tier_perks}</div>
+  <div class="loyalty-hero">
+    <div class="loyalty-tier-icon">${icons[d.tier]||'🏅'}</div>
+    <div class="loyalty-info">
+      <div class="loyalty-tier-name">${d.tier} Member</div>
+      <div class="loyalty-pts"><strong>${d.points}</strong> loyalty points</div>
+      <div class="loyalty-progress"><div class="loyalty-fill" style="width:${d.next_tier?Math.min(100,(d.points/[0,200,500,1000][['Bronze','Silver','Gold','Platinum'].indexOf(d.next_tier)]||1)*100):100}%"></div></div>
+      <div class="loyalty-prog-label">${d.next_tier?d.points_to_next+' pts to '+d.next_tier:'🎉 Top tier achieved!'}</div>
+    </div>
+    <div class="loyalty-wallet-val">
+      <strong>₹${d.wallet_value}</strong><span>Redeemable value</span>
+      <br/><button class="redeem-btn" onclick="redeemModal(${d.points})">Redeem Points</button>
+    </div>
+  </div>
+  <div class="sec-hdr"><div class="sec-title">📜 Points History</div></div>
+  <div class="ledger-list">
+    ${d.ledger.length?d.ledger.map(l=>`
+    <div class="ledger-row">
+      <span style="color:#ddd">${l.description||l.type}</span>
+      <span class="${l.points>0?'pts-earn':'pts-redeem'}">${l.points>0?'+':''}${l.points} pts</span>
+    </div>`).join(''):'<div style="color:var(--muted);text-align:center;padding:20px">No activity yet. Book movies to earn points!</div>'}
+  </div>
+  <div style="margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px">
+    <div style="font-family:\'Bebas Neue\',sans-serif;font-size:1.1rem;letter-spacing:.05em;margin-bottom:14px;color:#ccc">🏆 Tier Benefits</div>
+    ${[['🥉','Bronze','0','Earn 1pt per ₹10'],['🥈','Silver','200','1.2pt per ₹10 + Priority support'],['🥇','Gold','500','20% off + Lounge access'],['💎','Platinum','1000','30% off + Free snacks every booking']].map(([ic,tier,min,perk])=>`
+    <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      <div style="font-size:1.5rem;width:36px;text-align:center">${ic}</div>
+      <div><div style="font-weight:600;font-size:.88rem">${tier} <span style="font-size:.72rem;color:var(--muted)">(${min}+ pts)</span></div><div style="font-size:.78rem;color:var(--muted)">${perk}</div></div>
+    </div>`).join('')}
+  </div>`;
+}
+function redeemModal(maxPts){
+  const pts=prompt(`Enter points to redeem (max ${maxPts}, 1pt = ₹0.50):`);
+  if(!pts) return;
+  const n=parseInt(pts);
+  if(isNaN(n)||n<=0){toast('Invalid amount','error');return;}
+  fetch('/api/loyalty/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:n})})
+    .then(r=>r.json()).then(d=>{
+      if(d.success){toast(d.message,'loyalty');loadLoyalty();loadWallet();loadLoyaltySidebar();}
+      else toast(d.error||'Error','error');
+    });
+}
+
+// Notifications (Feature 5)
+async function loadNotifications(){
+  const r=await fetch('/api/notifications'); const d=await r.json();
+  const notifs=d.notifications||[];
+  const typeIcons={success:'✅',offer:'🎁',info:'ℹ️',loyalty:'👑',error:'❌'};
+  document.getElementById('notifList').innerHTML=notifs.length?notifs.map(n=>`
+  <div class="notif-card ${n.is_read?'':'unread'}">
+    <div class="notif-icon">${typeIcons[n.type]||'🔔'}</div>
+    <div style="flex:1">
+      <div class="notif-title">${n.title}</div>
+      <div class="notif-msg">${n.message}</div>
+      <div class="notif-time">${n.created_at?.substring(0,16)||''}</div>
+    </div>
+    ${!n.is_read?'<div style="width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:4px;flex-shrink:0"></div>':''}
+  </div>`).join(''):'<div class="empty-state"><div class="empty-icon">🔔</div>No notifications yet.</div>';
+  document.getElementById('notifBadge').style.display='none';
+}
+
+async function markAllRead(){
+  await fetch('/api/notifications/read',{method:'POST'});
+  toast('All notifications marked as read','info'); loadNotifications(); loadNotifCount();
+}
+
+// Profile
+function populateProfile(){
+  if(!currentUser) return;
+  document.getElementById('pf-name').value=currentUser.full_name||'';
+  document.getElementById('pf-email').value=currentUser.email||'';
+  document.getElementById('pf-username').value=currentUser.username||'';
+  document.getElementById('pf-phone').value=currentUser.phone||'';
+  const langs=(currentUser.preferred_languages||'').split('|');
+  document.querySelectorAll('#pfLangs .lp-chip').forEach(c=>{if(langs.includes(c.dataset.l))c.classList.add('sel');});
+}
+async function saveProfile(){
+  const r=await fetch('/api/auth/update_profile',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({full_name:document.getElementById('pf-name').value,phone:document.getElementById('pf-phone').value,preferred_languages:currentUser.preferred_languages||''})});
+  const d=await r.json(); if(d.success) toast('Profile saved!','success'); else toast(d.error||'Error','error');
+}
+async function saveLangs(){
+  const langs=[...document.querySelectorAll('#pfLangs .lp-chip.sel')].map(c=>c.dataset.l).join('|')||'English';
+  const r=await fetch('/api/auth/update_profile',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({full_name:currentUser.full_name||'',phone:currentUser.phone||'',preferred_languages:langs})});
+  const d=await r.json(); if(d.success){currentUser.preferred_languages=langs;toast('Language preferences saved!','success');} else toast(d.error||'Error','error');
+}
+async function changePwd(){
+  const old=document.getElementById('pf-old').value,nw=document.getElementById('pf-new').value;
+  if(!old||!nw){toast('Fill in both fields','error');return;}
+  const r=await fetch('/api/auth/change_password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({old_password:old,new_password:nw})});
+  const d=await r.json(); if(d.success){toast('Password changed!','success');document.getElementById('pf-old').value='';document.getElementById('pf-new').value='';} else toast(d.error||'Error','error');
+}
+
+// Wallet
+function openWalletModal(){document.getElementById('walletModal').classList.add('open');}
+function setAmt(v){document.getElementById('customAmt').value=v;}
+async function addMoney(){
+  const amt=parseInt(document.getElementById('customAmt').value);
+  if(!amt||amt<1){toast('Enter a valid amount','error');return;}
+  const r=await fetch('/api/wallet/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:amt})});
+  const d=await r.json(); closeId('walletModal');
+  if(d.success){toast(d.message,'success');walletBal=d.balance;document.getElementById('walletBal').textContent='₹'+d.balance.toLocaleString('en-IN');}
+  else toast(d.error||'Error','error');
+}
+
+// Admin
+async function loadAdmin(){
+  const [sr,ur,or_]=await Promise.all([
+    fetch('/api/admin/stats').then(r=>r.json()),
+    fetch('/api/admin/users').then(r=>r.json()),
+    fetch('/api/occupancy').then(r=>r.json()),
+  ]);
+  document.getElementById('adminStats').innerHTML=`
+    <div class="stat-card"><div class="stat-icon">🎬</div><div class="stat-val">${sr.total_movies||0}</div><div class="stat-label">Movies</div></div>
+    <div class="stat-card"><div class="stat-icon">🟡</div><div class="stat-val">${sr.kannada_movies||0}</div><div class="stat-label">Kannada Films</div></div>
+    <div class="stat-card"><div class="stat-icon">🎟️</div><div class="stat-val">${sr.total_bookings||0}</div><div class="stat-label">Bookings</div></div>
+    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-val">₹${Math.round(sr.total_revenue||0)}</div><div class="stat-label">Revenue</div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val">${sr.avg_occupancy||0}%</div><div class="stat-label">Avg Occupancy</div></div>`;
+
+  // Occupancy Heatmap (Feature 4)
+  document.getElementById('occupancyList').innerHTML=(or_.occupancy||[]).map(o=>{
+    const pct=o.avg_occupancy||0;
+    const cls=pct>=70?'occ-high':pct>=40?'occ-mid':'occ-low';
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div style="font-size:.9rem;font-weight:600">${o.venue_name} <span style="font-size:.76rem;color:var(--muted)">· ${o.city}</span></div>
+        <div style="font-size:.88rem;font-weight:700;color:${pct>=70?'#ff6b6b':pct>=40?'#f5c518':'#6be89a'}">${pct}% full</div>
+      </div>
+      <div class="occ-bar-wrap"><div class="occ-bar ${cls}" style="width:${pct}%"></div></div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:4px">${o.total_shows} shows · ${o.seats_booked||0} seats booked</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('adminUsers').innerHTML=(ur.users||[]).map(u=>`
+  <tr><td>${u.id}</td>
+  <td><strong>${u.username}</strong><br/><span style="color:var(--muted);font-size:.73rem">${u.full_name||''}</span></td>
+  <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+  <td><span class="tier-badge tier-${u.loyalty_tier}">${u.loyalty_tier}</span></td>
+  <td style="color:var(--gold)">₹${Math.round(u.wallet_balance||0)}</td>
+  <td style="color:#a855f7">${u.loyalty_points||0}</td>
+  <td>${u.total_bookings||0}</td>
+  <td style="color:var(--gold)">₹${Math.round(u.total_spent||0)}</td></tr>`).join('');
+}
+
+// Navigation
+const TITLES={home:'Home',foryou:'For You',mood:'Mood Picks',movies:'All Movies',trending:'Trending',watchlist:'My Watchlist',mybookings:'My Bookings',malls:'Mall Experiences',ratings:'My Ratings',loyalty:'Loyalty Rewards',profile:'Profile',notifications:'Notifications',admin:'Admin Dashboard'};
+function show(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.getElementById('topTitle').textContent=TITLES[name]||name;
+  if(name==='foryou') filterRec('',document.querySelector('#sec-foryou .fbtn'));
+  if(name==='movies') loadMovies();
+  if(name==='trending') loadTrending('',document.querySelector('#trendBar .fbtn'));
+  if(name==='watchlist') loadWatchlist();
+  if(name==='mybookings') loadMyBookings();
+  if(name==='malls') loadMalls('',document.querySelector('#sec-malls .fbtn'));
+  if(name==='ratings') loadMyRatings();
+  if(name==='loyalty') loadLoyalty();
+  if(name==='notifications'){loadNotifications();mark_read();}
+  if(name==='profile') populateProfile();
+  if(name==='admin') loadAdmin();
+}
+function mark_read(){fetch('/api/notifications/read',{method:'POST'}).then(()=>loadNotifCount());}
+
+let searchTimer;
+function onSearch(v){clearTimeout(searchTimer);searchTimer=setTimeout(()=>{if(document.getElementById('sec-movies').classList.contains('active'))loadMovies();},350);}
+function closeOv(e,id){if(e.target===document.getElementById(id))closeId(id);}
+function closeId(id){document.getElementById(id).classList.remove('open');}
+async function doLogout(){await fetch('/api/auth/logout',{method:'POST'});window.location.href='/login';}
+function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);}
+
+init();
+</script>
+</body>
+</html>

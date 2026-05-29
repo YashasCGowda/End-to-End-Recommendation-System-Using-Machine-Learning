@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineAI Pro — My Bookings</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#f5c518;--red:#e50914;--dark:#0f0f0f;--card:#1a1a1a;--border:#2a2a2a;--muted:#888}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:#fff;min-height:100vh}
+.topbar{padding:14px 28px;background:#141414;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.back-btn{padding:8px 16px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;color:#ddd;font-size:.85rem;cursor:pointer;font-family:'Inter',sans-serif}
+.brand{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--gold)}
+.content{max-width:900px;margin:0 auto;padding:32px 24px}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.05em;margin-bottom:20px;color:#ddd}
+.booking-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px;display:flex;gap:16px}
+.bk-poster{font-size:2.5rem;width:64px;height:64px;background:linear-gradient(135deg,#1a1a2e,#2d1b2d);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bk-info{flex:1}
+.bk-title{font-size:1rem;font-weight:700;margin-bottom:6px}
+.bk-meta{font-size:.83rem;color:var(--muted);line-height:1.7}
+.bk-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{padding:3px 10px;border-radius:8px;font-size:.74rem;font-weight:600}
+.tag-green{background:rgba(39,174,96,.15);color:#6be89a;border:1px solid rgba(39,174,96,.3)}
+.tag-red{background:rgba(229,9,20,.12);color:#ff6b6b;border:1px solid rgba(229,9,20,.3)}
+.tag-gold{background:rgba(245,197,24,.1);color:var(--gold);border:1px solid rgba(245,197,24,.2)}
+.bk-price{font-size:1.1rem;font-weight:700;color:var(--gold);text-align:right;flex-shrink:0}
+.cancel-btn{margin-top:8px;padding:6px 14px;background:rgba(229,9,20,.1);border:1px solid rgba(229,9,20,.25);border-radius:6px;color:#ff6b6b;font-size:.78rem;cursor:pointer;font-family:'Inter',sans-serif}
+.empty{text-align:center;padding:60px;color:var(--muted)}
+.loader{text-align:center;padding:40px;color:var(--muted)}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:.88rem;font-weight:600;z-index:9999;transform:translateY(100px);transition:transform .3s}
+.toast.show{transform:translateY(0)}
+.toast.success{background:#27ae60;color:#fff}
+.toast.error{background:var(--red);color:#fff}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<div class="topbar">
+  <button class="back-btn" onclick="window.location.href='/dashboard'">← Dashboard</button>
+  <div class="brand">🎟️ My Bookings</div>
+</div>
+<div class="content">
+  <div class="sec-title">🎟️ Theater Bookings</div>
+  <div id="theaterList"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+  <div class="sec-title" style="margin-top:36px">🏪 Mall Bookings</div>
+  <div id="mallList"><div class="loader"><div class="spinner"></div>Loading...</div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+async function init(){
+  const [br,mr]=await Promise.all([fetch('/api/bookings').then(r=>r.json()),fetch('/api/mall/bookings').then(r=>r.json())]);
+  const tl=document.getElementById('theaterList');
+  const bks=br.bookings||[];
+  tl.innerHTML=bks.length?bks.map(b=>`
+  <div class="booking-card">
+    <div class="bk-poster">${b.poster_emoji||'🎬'}</div>
+    <div class="bk-info">
+      <div class="bk-title">${b.movie_title}</div>
+      <div class="bk-meta">
+        📍 ${b.venue_name}, ${b.city} · ${b.screen_type}<br/>
+        📅 ${b.show_date} at ${b.show_time}<br/>
+        💺 Seats: ${b.seats_booked} (${b.num_seats} seat${b.num_seats>1?'s':''})<br/>
+        💳 ${b.payment_method}
+        ${b.snacks_order?'<br/>🍿 '+b.snacks_order:''}
+      </div>
+      <div class="bk-tags">
+        <span class="tag tag-gold">#${b.booking_ref}</span>
+        <span class="tag ${b.booking_status==='confirmed'?'tag-green':'tag-red'}">${b.booking_status.toUpperCase()}</span>
+      </div>
+      ${b.booking_status==='confirmed'?`<button class="cancel-btn" onclick="cancel('${b.booking_ref}')">Cancel Booking (85% refund)</button>`:''}
+    </div>
+    <div class="bk-price">₹${b.total_amount}<br/><span style="font-size:.75rem;color:var(--muted)">${b.payment_status||''}</span></div>
+  </div>`).join(''):'<div class="empty">🎟️ No theater bookings yet.<br/><a href="/dashboard" style="color:var(--gold)">Browse movies →</a></div>';
+
+  const ml=document.getElementById('mallList');
+  const mbs=mr.bookings||[];
+  ml.innerHTML=mbs.length?mbs.map(b=>`
+  <div class="booking-card">
+    <div class="bk-poster">🏪</div>
+    <div class="bk-info">
+      <div class="bk-title">${b.venue_name}</div>
+      <div class="bk-meta">📍 ${b.city}<br/>📅 ${b.date_time}<br/>👥 ${b.num_persons} person${b.num_persons>1?'s':''} · ${b.experience_type}${b.notes?'<br/>📝 '+b.notes:''}</div>
+      <div class="bk-tags"><span class="tag tag-gold">#${b.booking_ref}</span><span class="tag tag-green">${b.status.toUpperCase()}</span></div>
+    </div>
+    <div class="bk-price">₹${b.total_amount}</div>
+  </div>`).join(''):'<div class="empty">🏪 No mall bookings yet.</div>';
+}
+
+async function cancel(ref){
+  if(!confirm('Cancel booking? 85% refund to wallet.')) return;
+  const r=await fetch('/api/booking/'+ref+'/cancel',{method:'POST'});
+  const d=await r.json();
+  if(d.success){toast('Cancelled. ₹'+d.refund+' refunded.','success');init();}
+  else toast(d.error||'Error','error');
+}
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+init();
+</script>
+</body>
+</html>
